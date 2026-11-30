@@ -1,6 +1,8 @@
 import pygame
 import math
+import random
 from Shared.settings import X_CORD_CIRCLE, Y_CORD_CIRCLE, RADIUS, BALL_COLOR , BALL_INITIAL_SPEED, BALL_MAX_SPEED
+
 class ball:
 
     def __init__(self):
@@ -11,8 +13,7 @@ class ball:
         self.initial_speed = BALL_INITIAL_SPEED
         self.current_speed = BALL_INITIAL_SPEED
         self.max_speed = BALL_MAX_SPEED
-        self.direction = 180  # Default direction in degrees (0 is to the right)
-
+        self.direction = random.choice([random.uniform(-35, 35), random.uniform(145, 215)]) # Random initial direction
 
 
     def draw(self, surface):
@@ -46,11 +47,9 @@ class ball:
         self.current_speed = self.initial_speed
     
     def reset(self, goal_side):
+
         self.x = float(X_CORD_CIRCLE)
         self.y = float(Y_CORD_CIRCLE)
         self.reset_speed()
-        if goal_side is None:
-            self.direction = 180 
-        else:
-            self.direction = self.choose_ball_direction(goal_side)
+        self.direction = random.choice([random.uniform(-35, 35), random.uniform(145, 215)]) 
 

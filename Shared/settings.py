@@ -16,12 +16,12 @@ RADIUS = 12
 BALL_COLOR = (255, 0 , 0)
 
 """ball and paddle speed properties"""
-BALL_INITIAL_SPEED = 10
-INTERVAL_S = 30  # Time interval in seconds for speed increment
-BALL_SPEED_INCREMENT = 10
-PADDLE_SPEED_INCREMENT = 2
-BALL_MAX_SPEED = 45
-PADDLE_MAX_SPEED = 10
+BALL_INITIAL_SPEED = 7
+INTERVAL_S = 1  # Time interval in seconds for speed increment
+BALL_SPEED_INCREMENT = .3
+PADDLE_SPEED_INCREMENT = 1
+BALL_MAX_SPEED = 25
+PADDLE_MAX_SPEED = 13
 
 """Dictionary of all colors provided by pygame Color"""
 """Key is the Name entry on this table: https://www.pygame.org/docs/ref/color_list.html"""
