@@ -34,9 +34,9 @@ class ball:
 
     def choose_ball_direction(self, goal_side):
                 if goal_side == "left":
-                    return 180
+                    return random.uniform(145, 215)
                 else:
-                    return 0
+                    return random.uniform(-35, 35)  
 
     def increase_speed(self, increment):
         self.current_speed = min(
@@ -51,5 +51,9 @@ class ball:
         self.x = float(X_CORD_CIRCLE)
         self.y = float(Y_CORD_CIRCLE)
         self.reset_speed()
-        self.direction = random.choice([random.uniform(-35, 35), random.uniform(145, 215)]) 
+        if goal_side is None:
+            self.direction = random.choice([random.uniform(-35, 35),
+                                            random.uniform(145, 215)])
+        else:
+            self.direction = self.choose_ball_direction(goal_side)
 
