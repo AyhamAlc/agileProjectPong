@@ -47,8 +47,8 @@ class LiveScoreBoard:
 
         left_name = self.name_font.render(self.left_name, True, self.left_color)
         right_name = self.name_font.render(self.right_name, True, self.right_color)
-        screen.blit(left_name, left_name.get_rect(center=(self.x - 550, self.y)))
-        screen.blit(right_name, right_name.get_rect(center=(self.x + 550, self.y)))
+        screen.blit(left_name, left_name.get_rect(center=(self.x - 100, self.y + 45)))
+        screen.blit(right_name, right_name.get_rect(center=(self.x + 100, self.y + 45)))
 
     def draw_time(self,screen):
         seconds = self.past_ms // 1000
