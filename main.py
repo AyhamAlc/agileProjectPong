@@ -122,12 +122,13 @@ while running:
 
         for paddle in player_paddles.values():
             paddle.increase_speed(increment)
-      
+            paddle.update(pygame.key.get_pressed(), game_field.inner_rect)
+
     screen.fill(BG_COLOR)
     game_field.draw(screen)
     game_ball.draw(screen)
     for paddle in player_paddles.values():
-        paddle.update_and_draw(pygame.key.get_pressed(), screen)
+        paddle.draw(screen)
 
     scoreboard.draw(screen)
 

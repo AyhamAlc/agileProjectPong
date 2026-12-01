@@ -5,15 +5,17 @@ import pygame
 isSinglePlayer = False
 
 class GameField:
-    def __init__(self, x, y, width, height):
+    def __init__(self, x, y, width, height, wall_thickness=10):
         self.x = x
         self.y = y
         self.width = width
         self.height = height
+        self.wall_thickness = wall_thickness
         self.rect = pygame.Rect(x, y, width, height)
+        self.inner_rect = self.rect.inflate(-wall_thickness * 2, -wall_thickness * 2)
 
     def draw(self, surface):
-        pygame.draw.rect(surface, (0, 0, 128), self.rect, 10)
+        pygame.draw.rect(surface, (0, 0, 128), self.rect, self.wall_thickness)
         pygame.draw.line(surface, (120, 120, 120), (0, 0), (0,720), 20)
         pygame.draw.line(surface, (0, 128, 0), (1280, 0), (1280,720), 20)
         pygame.draw.line(surface, (220, 220, 220), (640, 40), (640 ,100), 2)

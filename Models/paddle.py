@@ -91,7 +91,7 @@ class Paddle:
 
         Args:
             keys: pygame.key.get_pressed()
-            field_rect: use current screen Rect
+            field_rect: the inner playable boundary of the field (e.g., game_field.inner_rect)
         """
         direction = self._get_direction(keys)
 
@@ -138,8 +138,9 @@ class Paddle:
         self.rect.topleft = self.initial_topleft
         self.current_speed = self.initial_speed # Reset speed to initial speed
 
-    def update_and_draw(self, keys: pygame.key.ScancodeWrapper, field_rect: pygame.Rect) -> None:
+    def update_and_draw(self, keys: pygame.key.ScancodeWrapper, surface: pygame.Surface, field_rect: pygame.Rect) -> None:
         """
+        REDUNDANT - delete?
         Update paddle position according to key's pressed and draw on given surface.
 
         W and Up: paddle moves up, y value decreases
@@ -148,7 +149,8 @@ class Paddle:
 
         Args:
             keys: pygame.key.get_pressed()
-            field_rect: use current screen Rect
+            surface: the surface on which to draw the paddle
+            field_rect: the inner playable boundary of the field (e.g., game_field.inner_rect)
         """
-        self.update(keys, field_rect.get_rect())
-        self.draw(field_rect)
+        self.update(keys, field_rect)
+        self.draw(surface)
