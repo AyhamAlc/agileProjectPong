@@ -12,6 +12,7 @@ from Shared.settings import WIDTH, HEIGHT, FPS, BG_COLOR, PADDLE_SIZES, PADDLE_S
 from Models.game import LiveScoreBoard , speed_modifier, InputBox, run_name_screen
 import Models.field
 from Models.game_over import GameOverScreen
+from Views.hud import HUD
 print(GameField.__module__)
 print(GameField.__init__)
 
@@ -31,6 +32,10 @@ dt = 0
 game_over_active = False #check if game is paused and game over screen is active
 game_over_ui = None
 last_goal_side = None #for resetting the ball after game over, to know which side scored last
+
+#HUD pause state
+is_pause = False
+hud = HUD(screen)
 
 #game ending condition and score storage for two players mode 
 TARGET_SCORE = 8 #Default target score to win the game
@@ -69,6 +74,14 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+
+        #listen to events from HUD
+        hud_action = hud.handle_events(event)
+        if hud_action == "pause" and not game_over_active:
+            is_pause = not is_pause
+        elif hud_action == "exit":
+            running = False
+
         #if the game is over, handle the game over screen events
         if game_over_active and game_over_ui:
             action = game_over_ui.handle_events(event)
@@ -90,9 +103,10 @@ while running:
                 running = False
             elif action == "quit":
                 running = False
+                
 
-    # If GAME over is not active, check for goals and update the game state
-    if not game_over_active:
+    # If GAME over is not active, check for goals and update the game state and not pause
+    if not game_over_active and not is_pause:
         #check if goal is scored, if so, set game_over_active to True and create a GameOverScreen instance
         goal_side = game_field.check_goal(game_ball)
 
@@ -131,7 +145,8 @@ while running:
         paddle.draw(screen)
 
     scoreboard.draw(screen)
-
+    #draw hud button on the right corner when is_pause is triggered
+    hud.draw(is_paused=is_pause)
     #if game over is active, draw the game over screen on top of the game
     if game_over_active and game_over_ui:
         game_over_ui.draw()
