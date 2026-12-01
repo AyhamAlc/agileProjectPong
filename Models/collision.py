@@ -39,7 +39,7 @@ class Collision:
         Check for collision between the ball and the top/bottom walls of the field.
         If a collision is detected, reverse the ball's vertical direction.
         """
-        if ball.y - ball.radius <= field.rect.top or ball.y + ball.radius >= field.rect.bottom:
+        if ball.y - ball.radius <= field.inner_rect.top or ball.y + ball.radius >= field.inner_rect.bottom:
             ball.direction = (360 - ball.direction) % 360  # Reverse the ball's vertical direction
             
 
@@ -48,6 +48,9 @@ class Collision:
         Check for collision between the ball and the third wall (the far side) of the field.
         If a collision is detected, reverse the ball's horizontal direction.
         """
-        if ball.x - ball.radius <= field.rect.left or ball.x + ball.radius >= field.rect.right and Models.field.isSinglePlayer:
+        if not Models.field.isSinglePlayer:
+            return
+        
+        if ball.x - ball.radius <= field.inner_rect.left or ball.x + ball.radius >= field.inner_rect.right and Models.field.isSinglePlayer:
             ball.direction = (180 - ball.direction) % 360  # Reverse the ball's horizontal direction
             
