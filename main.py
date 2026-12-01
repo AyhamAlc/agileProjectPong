@@ -42,116 +42,130 @@ TARGET_SCORE = 8 #Default target score to win the game
 p1_score = 0
 p2_score = 0
 font =  pygame.font.Font(None,36)
+return_menu = True
 
+while return_menu:
+    # start menu
+    menu = Menu(0, 0, WIDTH, HEIGHT, BG_COLOR)
+    choice = menu.run(screen)
+    if choice == "quit":
+        pygame.quit()
+        raise SystemExit
+    clock.tick()
 
-# start menu
-menu = Menu(0, 0, WIDTH, HEIGHT, BG_COLOR)
-choice = menu.run(screen)
-if choice == "quit":
-    pygame.quit()
-    raise SystemExit
-clock.tick()
+    if not Models.field.isSinglePlayer:
+        name_boxes = [
+        InputBox(300, 50, 490, 250, font, BG_COLOR, (255, 255, 255), text="Player 1"),
+        InputBox(300, 50, 490, 330, font, BG_COLOR, (255, 255, 255), text="Player 2"),
+        ]
+        p1_name, p2_name = run_name_screen(screen, clock, name_boxes)
+    else:
+        p1_name = "Player"
+        p2_name = None
 
-if not Models.field.isSinglePlayer:
-        if not Models.field.isSinglePlayer:
-            name_boxes = [
-               InputBox(300, 50, 490, 250, font, BG_COLOR, (255, 255, 255), text="Player 1"),
-               InputBox(300, 50, 490, 330, font, BG_COLOR, (255, 255, 255), text="Player 2"),
-            ]
-            p1_name, p2_name = run_name_screen(screen, clock, name_boxes)
-        else:
-            p1_name = "Player"
-            p2_name = None
+    game_ball = ball()
+    speed_control = speed_modifier()
+    player_paddles = Paddle.init_x_mirrored_paddles(30, PADDLE_SIZES["m"], PADDLE_SPEED["medium"], 40, 40, False, (HEIGHT//2), PADDLE_COLOR)
+    game_field = GameField(0, 0, WIDTH, HEIGHT)
+    scoreboard = LiveScoreBoard(screen.get_width() // 2, 50, (0, 128, 255), (255, 80, 80), single_player=Models.field.isSinglePlayer,left_name=p1_name,right_name=p2_name)
 
-scoreboard = LiveScoreBoard(screen.get_width() // 2, 50, (0, 128, 255), (255, 80, 80), single_player=Models.field.isSinglePlayer,left_name=p1_name,right_name=p2_name)
+    game_over_active = False
+    game_over_ui = None
+    last_goal_side = None
+    is_pause = False
+    p1_score = 0
+    p2_score = 0
+    running = True
+    dt = 0
+    clock.tick()
 
-
-while running:
-   
-    Collision.collision_detection(game_ball, player_paddles)
-    Collision.wall_collision_detection(game_ball, game_field)
-    Collision.third_wall_collision_detection(game_ball, game_field)
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
-
-        #listen to events from HUD
-        hud_action = hud.handle_events(event)
-        if hud_action == "pause" and not game_over_active:
-            is_pause = not is_pause
-        elif hud_action == "exit":
-            running = False
-
-        #if the game is over, handle the game over screen events
-        if game_over_active and game_over_ui:
-            action = game_over_ui.handle_events(event)
-            if action == "replay":
-                game_over_active = False
-                game_over_ui = None
-                #when replaying, reset the ball to the last goal side so that the player who lost gets to serve
-                scoreboard.reset()
-                game_ball.reset(last_goal_side)
-
-                #reset scores for two players mode
-                p1_score = 0
-                p2_score = 0
-                
-                for paddle in player_paddles.values():
-                    paddle.reset()
-            elif action == "menu":
-                #TODO: implement a way to go back to the main menu without quitting the game
-                running = False
-            elif action == "quit":
-                running = False
-                
-
-    # If GAME over is not active, check for goals and update the game state and not pause
-    if not game_over_active and not is_pause:
-        #check if goal is scored, if so, set game_over_active to True and create a GameOverScreen instance
-        goal_side = game_field.check_goal(game_ball)
-
-        if goal_side is not None:
-            scoreboard.add_point(goal_side)
-            last_goal_side = goal_side
-            #increment the scores for two players mode
-            if goal_side == "left":
-                p2_score += 1
-            else:
-                p1_score += 1
-            #check the game ending condition
-            if p1_score >= TARGET_SCORE or p2_score >= TARGET_SCORE:
-                game_over_active = True
-                winner_name = p1_name if goal_side == "right" else p2_name
-                game_over_ui = GameOverScreen(screen, winner_name)
-            else:
-                game_ball.reset(goal_side)
-
-        game_ball.ball_movement()
-        scoreboard.update(dt)
-
-        """ball and paddle speed increment with time intervals"""
-        increment = speed_control.ball_speed_increment_with_time_intervals(dt)
-        if increment > 0:
-            game_ball.increase_speed(increment)
-
-        for paddle in player_paddles.values():
-            paddle.increase_speed(increment)
-            paddle.update(pygame.key.get_pressed(), game_field.inner_rect)
-
-    screen.fill(BG_COLOR)
-    game_field.draw(screen)
-    game_ball.draw(screen)
-    for paddle in player_paddles.values():
-        paddle.draw(screen)
-
-    scoreboard.draw(screen)
-    #draw hud button on the right corner when is_pause is triggered
-    hud.draw(is_paused=is_pause)
-    #if game over is active, draw the game over screen on top of the game
-    if game_over_active and game_over_ui:
-        game_over_ui.draw()
-        
-    pygame.display.flip()
-    dt = clock.tick(FPS)
+    while running:
     
+        Collision.collision_detection(game_ball, player_paddles)
+        Collision.wall_collision_detection(game_ball, game_field)
+        Collision.third_wall_collision_detection(game_ball, game_field)
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+                return_menu = False
+
+            #listen to events from HUD
+            hud_action = hud.handle_events(event)
+            if hud_action == "pause" and not game_over_active:
+                is_pause = not is_pause
+            elif hud_action == "exit":
+                running = False
+
+            #if the game is over, handle the game over screen events
+            if game_over_active and game_over_ui:
+                action = game_over_ui.handle_events(event)
+                if action == "replay":
+                    game_over_active = False
+                    game_over_ui = None
+                    #when replaying, reset the ball to the last goal side so that the player who lost gets to serve
+                    scoreboard.reset()
+                    game_ball.reset(last_goal_side)
+
+                    #reset scores for two players mode
+                    p1_score = 0
+                    p2_score = 0
+                    
+                    for paddle in player_paddles.values():
+                        paddle.reset()
+                elif action == "menu":
+                    running = False
+                elif action == "quit":
+                    running = False
+                    return_menu = False
+                    
+
+        # If GAME over is not active, check for goals and update the game state and not pause
+        if not game_over_active and not is_pause:
+            #check if goal is scored, if so, set game_over_active to True and create a GameOverScreen instance
+            goal_side = game_field.check_goal(game_ball)
+
+            if goal_side is not None:
+                scoreboard.add_point(goal_side)
+                last_goal_side = goal_side
+                #increment the scores for two players mode
+                if goal_side == "left":
+                    p2_score += 1
+                else:
+                    p1_score += 1
+                #check the game ending condition
+                if p1_score >= TARGET_SCORE or p2_score >= TARGET_SCORE:
+                    game_over_active = True
+                    winner_name = p1_name if goal_side == "right" else p2_name
+                    game_over_ui = GameOverScreen(screen, winner_name)
+                else:
+                    game_ball.reset(goal_side)
+
+            game_ball.ball_movement()
+            scoreboard.update(dt)
+
+            """ball and paddle speed increment with time intervals"""
+            increment = speed_control.ball_speed_increment_with_time_intervals(dt)
+            if increment > 0:
+                game_ball.increase_speed(increment)
+
+            for paddle in player_paddles.values():
+                paddle.increase_speed(increment)
+                paddle.update(pygame.key.get_pressed(), game_field.inner_rect)
+
+        screen.fill(BG_COLOR)
+        game_field.draw(screen)
+        game_ball.draw(screen)
+        for paddle in player_paddles.values():
+            paddle.draw(screen)
+
+        scoreboard.draw(screen)
+        #draw hud button on the right corner when is_pause is triggered
+        hud.draw(is_paused=is_pause)
+        #if game over is active, draw the game over screen on top of the game
+        if game_over_active and game_over_ui:
+            game_over_ui.draw()
+            
+        pygame.display.flip()
+        dt = clock.tick(FPS)
+        
 pygame.quit()
