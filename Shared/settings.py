@@ -56,6 +56,13 @@ COLORS.update({
     "player2": pygame.Color("#9D8CFF"), #Soft lilac for P2 paddle & badges
 })
 
+#Field boundary colors
+FIELD_HORIZONTAL_WALL_COLOR = pygame.Color("#5EF2D0")
+FIELD_VERTICAL_WALL_COLOR = pygame.Color("#2D3E5F")
+FIELD_SINGLE_PLAYER_RIGHT_WALL_COLOR = pygame.Color("#167D06")
+FIELD_DIVIDER_COLOR = pygame.Color("#A1AEC7")
+
+
 """TextRect styling constants"""
 LEFT_ALIGNMENT = "left"
 CENTER_ALIGNMENT = "center"
