@@ -1,6 +1,8 @@
-from Shared.settings import COLORS
+from Shared.settings import (COLORS, HORIZONTAL_ALIGNMENT as HORIZONTAL
+                            ,VERTICAL_ALIGNMENT as VERTICAL
+                            ,CENTER_ALIGNMENT as CENTER)
 import pygame
-
+from Models.textrect import TextRect
 
 class GameOverScreen:
 
@@ -9,7 +11,7 @@ class GameOverScreen:
         self.winner_name = winner_name
         # self.p1_score = p1_score
         # self.p2_score = p2_score
-        #self.max_rally = max_rally
+        # self.max_rally = max_rally
         # Safe Font initialization
         if not pygame.font.get_init():
             pygame.font.init()
@@ -63,38 +65,87 @@ class GameOverScreen:
         self.screen.blit(self.overlay, (0, 0))
         pygame.draw.rect(self.screen, COLORS["card_bg"], self.card_rect,border_radius=16)
         pygame.draw.rect(self.screen, COLORS["card_border"], self.card_rect, width=2, border_radius=16)
+
         #draw the top badge("Game Over")
         badge_rect = pygame.Rect(0,0,240,26)
         badge_rect.center = (self.card_rect.centerx,self.card_rect.top + 32)
         pygame.draw.rect(self.screen, COLORS["mint"], badge_rect, width=1, border_radius=12)
-        badge_text = self.font_small.render("GAME OVER - MATCH ENDED", True, COLORS["mint"])
-        self.screen.blit(badge_text, badge_text.get_rect(center=badge_rect.center))
-        #draw the title
-        title_text = self.font_title.render(f"{self.winner_name} Wins!", True, COLORS["text_light"])
-        self.screen.blit(title_text, title_text.get_rect(center=(self.card_rect.centerx, self.card_rect.top + 80)))
 
-        winner_text = self.font_normal.render(f"Congratulations {self.winner_name} reached the target!", True, COLORS["mint"])
-        self.screen.blit(winner_text, winner_text.get_rect(center=(self.card_rect.centerx, self.card_rect.top + 120)))
+        TextRect.draw_text_in(
+            self.screen,
+            badge_rect,
+            "GAME OVER - MATCH ENDED",
+            self.font_small,
+            COLORS["mint"],
+            COLORS["card_bg"],
+        )
+
+        #draw the title
+        title_str = f"{self.winner_name} Wins!"
+        title_rect = self.font_title.render(title_str, True, COLORS["text_light"]).get_rect(
+            center=(self.card_rect.centerx, self.card_rect.top + 80))
+        TextRect.draw_text_in(
+            self.screen,
+            title_rect,
+            title_str,
+            self.font_title,
+            COLORS["text_light"],
+            COLORS["card_bg"],
+        )
+
+        # draw the winner text
+        winner_str = f"Congratulations {self.winner_name} reached the target!"
+        winner_rect = self.font_normal.render(winner_str, True, COLORS["mint"]).get_rect(
+            center=(self.card_rect.centerx, self.card_rect.top + 120))
+        TextRect.draw_text_in(
+            self.screen,
+            winner_rect,
+            winner_str,
+            self.font_normal,
+            COLORS["mint"],
+            COLORS["card_bg"],
+        )
         
         mouse_pos = pygame.mouse.get_pos()
 
         #replay button 
         #if mouse is inside the button area, change the color to hover color
         is_replay_hover = self.replay_rect.collidepoint(mouse_pos)
-        pygame.draw.rect(self.screen, COLORS["mint_hover"] if is_replay_hover else COLORS["mint"], self.replay_rect, border_radius=8)
-        replay_txt = self.font_normal.render("Replay", True, COLORS["text_dark"])
-        self.screen.blit(replay_txt, replay_txt.get_rect(center=self.replay_rect.center))
+        replay_bg = COLORS["mint_hover"] if is_replay_hover else COLORS["mint"]
+        pygame.draw.rect(self.screen, replay_bg, self.replay_rect, border_radius=8)
+        TextRect.draw_text_in(
+            self.screen,
+            self.replay_rect,
+            "Replay",
+            self.font_normal,
+            COLORS["text_dark"],
+            (0, 0, 0, 0)  # Transparent background for the text (to keep the rounded corners of the button visible)
+        )
 
         #main menu button 
         is_menu_hover = self.menu_rect.collidepoint(mouse_pos)
-        pygame.draw.rect(self.screen, COLORS["btc_hover"] if is_menu_hover else COLORS["btc_sec"], self.menu_rect, border_radius=8)
+        menu_bg = COLORS["btc_hover"] if is_menu_hover else COLORS["btc_sec"]
+        pygame.draw.rect(self.screen, menu_bg, self.menu_rect, border_radius=8)
         pygame.draw.rect(self.screen, COLORS["btc_border"], self.menu_rect, width=1, border_radius=8)
-        menu_txt = self.font_normal.render("Main Menu", True, COLORS["text_light"])
-        self.screen.blit(menu_txt, menu_txt.get_rect(center=self.menu_rect.center))
+        TextRect.draw_text_in(
+            self.screen,
+            self.menu_rect,
+            "Main Menu",
+            self.font_normal,
+            COLORS["text_light"],
+            (0, 0, 0, 0)  # Transparent background for the text (to keep the rounded corners of the button visible),
+        )
 
         #quit button
         is_quit_hover = self.quit_rect.collidepoint(mouse_pos)
-        pygame.draw.rect(self.screen, COLORS["btc_hover"] if is_quit_hover else COLORS["btc_sec"], self.quit_rect, border_radius=8)
+        quit_bg = COLORS["btc_hover"] if is_quit_hover else COLORS["btc_sec"]
+        pygame.draw.rect(self.screen, quit_bg, self.quit_rect, border_radius=8)
         pygame.draw.rect(self.screen, COLORS["btc_border"], self.quit_rect, width=1, border_radius=8)
-        quit_txt = self.font_normal.render("Quit", True, COLORS["text_light"])
-        self.screen.blit(quit_txt, quit_txt.get_rect(center=self.quit_rect.center))
+        TextRect.draw_text_in(
+            self.screen,
+            self.quit_rect,
+            "Quit",
+            self.font_normal,
+            COLORS["text_light"],
+            (0, 0, 0, 0)  # Transparent background for the text (to keep the rounded corners of the button visible)
+        )

@@ -1,9 +1,10 @@
 # Single-player mode (#7)
 # Game class: main game loop (handle input, update, draw).
 # Creates the field, ball and paddle and connects them.
+from tkinter import font
 import pygame
-
 from Shared.settings import BALL_SPEED_INCREMENT,INTERVAL_S, PADDLE_SPEED_INCREMENT
+from Models.textrect import TextRect
 
 class LiveScoreBoard:
 
@@ -39,22 +40,17 @@ class LiveScoreBoard:
         self.right = 0
         self.past_ms = 0
 
-    def draw_score(self,screen):
-        left_text = self.font.render(str(self.left), True, self.left_color)
-        right_text = self.font.render(str(self.right), True, self.right_color)
-        screen.blit(left_text, left_text.get_rect(center=(self.x - 100, self.y)))
-        screen.blit(right_text, right_text.get_rect(center=(self.x + 100, self.y)))
 
-        left_name = self.name_font.render(self.left_name, True, self.left_color)
-        right_name = self.name_font.render(self.right_name, True, self.right_color)
-        screen.blit(left_name, left_name.get_rect(center=(self.x - 100, self.y + 45)))
-        screen.blit(right_name, right_name.get_rect(center=(self.x + 100, self.y + 45)))
+    def draw_score(self,screen):
+        TextRect.draw_centered_text(screen, (self.x - 100, self.y), str(self.left), self.font, self.left_color)
+        TextRect.draw_centered_text(screen, (self.x + 100, self.y), str(self.right), self.font, self.right_color)
+        TextRect.draw_centered_text(screen, (self.x - 100, self.y + 45), self.left_name, self.name_font, self.left_color)
+        TextRect.draw_centered_text(screen, (self.x + 100, self.y + 45), self.right_name, self.name_font, self.right_color)
 
     def draw_time(self,screen):
         seconds = self.past_ms // 1000
-        time_str = f"{seconds // 60:02}:{seconds % 60:02}"
-        text = self.font.render(time_str, True, self.left_color)
-        screen.blit(text, text.get_rect(center=(self.x, self.y)))
+        time_str = (f"{seconds // 60:02}:{seconds % 60:02}")
+        TextRect.draw_centered_text(screen, (self.x, self.y), time_str, self.font, self.left_color)
 
 
     def draw(self,screen):
@@ -112,8 +108,7 @@ class InputBox:
         pygame.draw.rect(surface, self.bg_color, self.rect)
         border = (255, 255, 0) if self.active else (120, 120, 120)
         pygame.draw.rect(surface, border, self.rect, 2)
-        img = self.font.render(self.text, True, self.txt_color)
-        surface.blit(img, img.get_rect(center=self.rect.center))
+        TextRect.draw_text_in(surface, self.rect, self.text, self.font, self.txt_color, (0, 0, 0, 0))
 
 def run_name_screen(screen, clock, boxes):
     title_font = pygame.font.Font(None, 48)
@@ -128,7 +123,7 @@ def run_name_screen(screen, clock, boxes):
             for box in boxes:
                 box.handle_event(event)
         screen.fill((0, 0, 0))
-        screen.blit(title, title.get_rect(center=(screen.get_width() // 2, 150)))
+        TextRect.draw_centered_text(screen, (screen.get_width() // 2, 150), "Enter player names", title_font, (255, 255, 255))
         for box in boxes:
             box.draw(screen)
         pygame.display.flip()
