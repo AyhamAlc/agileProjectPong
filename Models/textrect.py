@@ -365,7 +365,9 @@ class TextRect(pygame.Rect):
         """
         text_lines = self._setup_text_lines()
 
-        pygame.draw.rect(surface, self.bg_color, self)
+        # Draw the background rect if the alpha is greater than 0 (transparent)
+        if self.bg_color.a > 0:
+            pygame.draw.rect(surface, self.bg_color, self)
 
         line_height = self.font.get_linesize()
         line_surfaces = [self.font.render(line, True, self.text_color) for line in text_lines]
@@ -379,3 +381,39 @@ class TextRect(pygame.Rect):
 
         position = self.text_position(text_rect)
         surface.blit(text_rect, position)
+
+    def draw_text_in(
+        surface: pygame.Surface,
+        rect: pygame.Rect,
+        text: str,
+        font: pygame.font.Font,
+        text_color: pygame.Color | tuple,
+        bg_color: pygame.Color | tuple,
+        horizontal: str | None = None,
+        vertical: str | None = None,
+    ) -> None:
+        
+        TextRect(
+            left=rect.left,
+            top=rect.top,
+            width=rect.width,
+            height=rect.height,
+            text=text,
+            text_color=pygame.Color(text_color),
+            bg_color=pygame.Color(bg_color),
+            font=font,
+            horizontal_alignment=horizontal or HORIZONTAL[CENTER],
+            vertical_alignment=vertical or VERTICAL[CENTER],
+        ).draw(surface)
+
+    def draw_centered_text(
+        surface: pygame.Surface,
+        center: tuple[int, int],
+        text: str,
+        font: pygame.font.Font,
+        text_color: pygame.Color | tuple,
+        bg_color: pygame.Color | tuple = (0, 0, 0, 0),
+    ) -> None:
+        w, h = font.size(text)
+        rect = pygame.Rect(center[0] - w // 2, center[1] - h // 2, w, h)
+        TextRect.draw_text_in(surface, rect, text, font, text_color, bg_color)

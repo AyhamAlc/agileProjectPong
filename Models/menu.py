@@ -1,4 +1,5 @@
 import pygame
+from Models.textrect import TextRect
 
 # here is my list of menu_options = ["Start","Options", "Quit"] # for now
 # I need to draw my menu text box woth title "Pong Game" and a button for each menu option stacked 
@@ -19,8 +20,15 @@ class Button:
 
     def draw(self, surface):
         pygame.draw.rect(surface, self.color, self.rect, border_radius=10)
-        label = self.font.render(self.text, True, "white")
-        surface.blit(label, label.get_rect(center=self.rect.center))
+        pygame.draw.rect(surface, self.color, self.rect, border_radius=30)
+        TextRect.draw_text_in(
+            surface,
+            self.rect,
+            self.text,
+            self.font,
+            "white",
+            (0, 0, 0, 0)  # Transparent background for the text (to keep the rounded corners of the button visible)
+        )
 
     def is_clicked(self, mouse_pos):
         return self.rect.collidepoint(mouse_pos)
@@ -55,10 +63,18 @@ class Menu:
         surface.fill(self.bg_color)
 
         # write the title
-        title = self.title_font.render("Pong Game", True, "white")   # text, smoothing on, color
-        title_rect = title.get_rect(center=(self.width // 2, 150))
-        surface.blit(title, title_rect)
-
+        title_str = "Pong Game"
+        title_rect = self.title_font.render(title_str, True, "white").get_rect(
+            center=(self.width // 2, 140)
+        )
+        TextRect.draw_text_in(
+            surface,
+            title_rect,
+            title_str,
+            self.title_font,
+            "white",
+            self.bg_color,
+        )
         # draw the buttons
         for button in self.buttons:
             button.draw(surface)
