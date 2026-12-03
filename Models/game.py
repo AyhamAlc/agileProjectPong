@@ -110,7 +110,7 @@ class InputBox:
         pygame.draw.rect(surface, border, self.rect, 2)
         TextRect.draw_text_in(surface, self.rect, self.text, self.font, self.txt_color, (0, 0, 0, 0))
 
-def run_name_screen(screen, clock, boxes):
+def run_name_screen(screen, clock, boxes, is_single_player=False):
     title_font = pygame.font.Font(None, 48)
     title = title_font.render("Enter player names", True, (255, 255, 255))
     while True:
@@ -119,6 +119,8 @@ def run_name_screen(screen, clock, boxes):
                 pygame.quit()
                 raise SystemExit
             if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
+                if is_single_player:
+                    return boxes[0].text or "Player 1", ""#Return empty string for player 2 name
                 return boxes[0].text or "Player 1", boxes[1].text or "Player 2"
             for box in boxes:
                 box.handle_event(event)

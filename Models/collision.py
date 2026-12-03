@@ -1,5 +1,4 @@
 import pygame
-import Models.field
 
 class Collision:
 
@@ -48,9 +47,9 @@ class Collision:
         Check for collision between the ball and the third wall (the far side) of the field.
         If a collision is detected, reverse the ball's horizontal direction.
         """
-        if not Models.field.isSinglePlayer:
+        if not field.is_single_player:
             return
         
-        if ball.x - ball.radius <= field.inner_rect.left or ball.x + ball.radius >= field.inner_rect.right and Models.field.isSinglePlayer:
+        if ball.x - ball.radius <= field.inner_rect.left or ball.x + ball.radius >= field.inner_rect.right:
             ball.direction = (180 - ball.direction) % 360  # Reverse the ball's horizontal direction
             

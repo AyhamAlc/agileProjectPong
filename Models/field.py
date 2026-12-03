@@ -3,12 +3,11 @@
 # the ball bounces off (top, bottom, and the far side).
 import pygame
 from Shared.settings import FIELD_HORIZONTAL_WALL_COLOR, FIELD_VERTICAL_WALL_COLOR,FIELD_SINGLE_PLAYER_RIGHT_WALL_COLOR, FIELD_DIVIDER_COLOR
-isSinglePlayer = False
 
 class GameField:
     """Represent the playing field, its boundaries and goal detection."""
     
-    def __init__(self, x, y, width, height, wall_thickness = 20):
+    def __init__(self, x, y, width, height, wall_thickness = 20, is_single_player=False):
         """
         Initialize the playing field.
 
@@ -27,6 +26,7 @@ class GameField:
         self.wall_thickness = wall_thickness
         self.rect = pygame.Rect(x, y, width, height)
         self.inner_rect = self.rect.inflate(-wall_thickness, -wall_thickness)
+        self.is_single_player = is_single_player
 
     def draw(self, surface):
         """
@@ -46,7 +46,7 @@ class GameField:
         #Left and Right boundaries
         pygame.draw.line(surface, FIELD_VERTICAL_WALL_COLOR, (self.rect.left, self.rect.top), (self.rect.left, self.rect.bottom), self.wall_thickness)
         #Right boundary
-        if isSinglePlayer:
+        if self.is_single_player:
             right_wall_color = FIELD_SINGLE_PLAYER_RIGHT_WALL_COLOR
             right_wall_thickness = 40
         else:
@@ -81,7 +81,7 @@ class GameField:
         if ball.x - ball.radius <= self.rect.left:
             return "left"
         
-        if ball.x + ball.radius >= self.rect.right and not isSinglePlayer:
+        if ball.x + ball.radius >= self.rect.right and not self.is_single_player:
             return "right"
         return None
     
