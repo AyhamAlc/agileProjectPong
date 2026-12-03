@@ -35,6 +35,14 @@ PADDLE_COLOR = COLORS["white"]
 PADDLE_SIZES = {"l": HEIGHT // 2, "m": HEIGHT // 4, "s": HEIGHT // 6}
 PADDLE_SPEED = {"fast": 20, "medium": 10, "slow": 5}
 
+"""Serve settings"""
+SERVE_INITIAL_SIDE = None       # Initial serving side at match start ("left", "right", or None)
+SERVE_INITIAL_OFFSET = 0.0      # Initial normalized position along paddle (-1.0 = top, 0.0 = center, 1.0 = bottom)
+SERVE_INITIAL_SLIDE_DIR = 1     # Initial slide direction (1 = down, -1 = up)
+SERVE_SLIDE_SPEED = 0.04        # Speed at which the ball oscillates along the paddle
+SERVE_MAX_ANGLE = 55.0          # Max launch angle in degrees at the paddle tips
+SERVE_KEYS = { "left": (pygame.K_SPACE,), "right": (pygame.K_SPACE,),}
+
 # colors used in the game_over button and the start menu button are not included in this dictionary
 #Surface & Background 
 COLORS.update({

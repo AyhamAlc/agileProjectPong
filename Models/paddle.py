@@ -129,14 +129,14 @@ class Paddle:
         elif amount < 0:
             self.rect.y += math.floor(amount)
 
-    def increase_speed(self, increment):
+    def increase_speed(self, increment): # Increase the paddle's speed by a given increment, up to the maximum speed.
         self.current_speed = min(
             self.current_speed + increment,
             self.max_speed)
             
-    def reset(self):
+    def reset(self): # Reset the paddle's position and speed to its initial values.
         self.rect.topleft = self.initial_topleft
-        self.current_speed = self.initial_speed # Reset speed to initial speed
+        self.current_speed = self.initial_speed 
 
     def update_and_draw(self, keys: pygame.key.ScancodeWrapper, surface: pygame.Surface, field_rect: pygame.Rect) -> None:
         """
