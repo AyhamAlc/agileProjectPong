@@ -12,6 +12,7 @@ from Shared.settings import WIDTH, HEIGHT, FPS, BG_COLOR, PADDLE_SIZES, PADDLE_S
 from Models.game import LiveScoreBoard , speed_modifier, InputBox, run_name_screen
 from Models.game_over import GameOverScreen
 from Views.hud import HUD
+from Models.score_storage import ScoreStorage
 print(GameField.__module__)
 print(GameField.__init__)
 
@@ -42,6 +43,7 @@ hud = HUD(screen)
 TARGET_SCORE = 8 #Default target score to win the game
 p1_score = 0
 p2_score = 0
+storage = ScoreStorage()
 font =  pygame.font.Font(None,36)
 return_menu = True
 
@@ -154,6 +156,10 @@ while return_menu:
                 #check the game ending condition
                 if p1_score >= TARGET_SCORE or p2_score >= TARGET_SCORE:
                     game_over_active = True
+                    if not game_field.is_single_player:
+                        storage.save_scores(p1_name, p1_score, p2_name, p2_score)
+                    else:
+                        storage.save_time(p1_name, scoreboard.past_ms // 1000)
                     winner_name = p1_name if goal_side == "right" else p2_name
                     game_over_ui = GameOverScreen(screen, winner_name)
                 else:
@@ -195,5 +201,11 @@ while return_menu:
             
         pygame.display.flip()
         dt = clock.tick(FPS)
+
+    # game ended (menu, quit, HUD exit, window closed)
+    if not game_field.is_single_player and not game_over_active:
+        storage.save_scores(p1_name, p1_score, p2_name, p2_score)
+    else:
+        storage.save_time(p1_name, scoreboard.past_ms // 1000)
         
 pygame.quit()
