@@ -52,7 +52,7 @@ class Menu:
         self.button_font = pygame.font.Font(None, 50)
 
         # buttons
-        self.options = ["Start", "Quit"]
+        self.options = ["1 player", "2 player", "Quit"]
         self.buttons = []
         for i, option in enumerate(self.options):
             center = (width // 2, 300 + i * 100)
@@ -88,7 +88,7 @@ class Menu:
                 elif event.type == pygame.MOUSEBUTTONDOWN:
                     for button in self.buttons:
                         if button.is_clicked(event.pos):
-                            return button.text.lower()   # "start" or "quit"
+                            return button.text.lower()   # "1 player", "2 player", or "Quit"
                     
             self.draw(surface)
             pygame.display.flip()

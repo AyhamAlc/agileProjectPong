@@ -22,11 +22,12 @@ pygame.display.set_caption("Pong")
 clock = pygame.time.Clock()
 game_ball = ball()
 speed_control = speed_modifier()
-player_paddles = Paddle.init_x_mirrored_paddles(30, PADDLE_SIZES["m"], PADDLE_SPEED["medium"], 40, 40, False, (HEIGHT//2), PADDLE_COLOR)
 game_field = GameField(0, 0, WIDTH, HEIGHT)
 running = True
 dt = 0       
 
+#Objects with DEFAULT settings as inteded by the game, do not use: setup and copy for live game objects
+DEFAULT_PADDLES = Paddle.init_x_mirrored_paddles(30, PADDLE_SIZES["m"], PADDLE_SPEED["medium"], 40, 40, True, (HEIGHT//2), PADDLE_COLOR)
 
 #gameover state 
 game_over_active = False #check if game is paused and game over screen is active
@@ -48,26 +49,33 @@ while return_menu:
     # start menu
     menu = Menu(0, 0, WIDTH, HEIGHT, BG_COLOR)
     choice = menu.run(screen)
+    player_paddles = DEFAULT_PADDLES.copy()
     if choice == "quit":
         pygame.quit()
         raise SystemExit
+    elif choice == "1 player":
+        game_field.is_single_player = True
+        player_paddles.pop("right")
+    else: # 2 player
+        game_field.is_single_player = False
     clock.tick()
 
-    if not Models.field.isSinglePlayer:
+    if not game_field.is_single_player:
         name_boxes = [
         InputBox(300, 50, 490, 250, font, BG_COLOR, (255, 255, 255), text="Player 1"),
         InputBox(300, 50, 490, 330, font, BG_COLOR, (255, 255, 255), text="Player 2"),
         ]
-        p1_name, p2_name = run_name_screen(screen, clock, name_boxes)
+        #p1_name, p2_name = run_name_screen(screen, clock, name_boxes, game_field.is_single_player)
     else:
-        p1_name = "Player"
-        p2_name = None
+        name_boxes = [
+        InputBox(300, 50, 490, 250, font, BG_COLOR, (255, 255, 255), text="Player 1"),
+        ]
+
+    p1_name, p2_name = run_name_screen(screen, clock, name_boxes, game_field.is_single_player)
 
     game_ball = ball()
     speed_control = speed_modifier()
-    player_paddles = Paddle.init_x_mirrored_paddles(30, PADDLE_SIZES["m"], PADDLE_SPEED["medium"], 40, 40, False, (HEIGHT//2), PADDLE_COLOR)
-    game_field = GameField(0, 0, WIDTH, HEIGHT)
-    scoreboard = LiveScoreBoard(screen.get_width() // 2, 50, (0, 128, 255), (255, 80, 80), single_player=Models.field.isSinglePlayer,left_name=p1_name,right_name=p2_name)
+    scoreboard = LiveScoreBoard(screen.get_width() // 2, 50, (0, 128, 255), (255, 80, 80), single_player=game_field.is_single_player,left_name=p1_name,right_name=p2_name)
 
     game_over_active = False
     game_over_ui = None
