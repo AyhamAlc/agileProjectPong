@@ -8,9 +8,8 @@ from Models.collision import Collision
 from Models.paddle import Paddle
 from Models.field import GameField
 from Models.menu import Menu
-from Shared.settings import WIDTH, HEIGHT, FPS, BG_COLOR, PADDLE_SIZES, PADDLE_SPEED, PADDLE_COLOR
+from Shared.settings import WIDTH, HEIGHT, FPS, BG_COLOR, PADDLE_SIZES, PADDLE_SPEED, PADDLE_COLOR, SERVE_KEYS, SERVE_INITIAL_SIDE
 from Models.game import LiveScoreBoard , speed_modifier, InputBox, run_name_screen
-import Models.field
 from Models.game_over import GameOverScreen
 from Views.hud import HUD
 print(GameField.__module__)
@@ -33,6 +32,7 @@ DEFAULT_PADDLES = Paddle.init_x_mirrored_paddles(30, PADDLE_SIZES["m"], PADDLE_S
 game_over_active = False #check if game is paused and game over screen is active
 game_over_ui = None
 last_goal_side = None #for resetting the ball after game over, to know which side scored last
+serving_side = None if game_field.is_single_player else SERVE_INITIAL_SIDE
 
 #HUD pause state
 is_pause = False
@@ -80,6 +80,7 @@ while return_menu:
     game_over_active = False
     game_over_ui = None
     last_goal_side = None
+    serving_side = None if game_field.is_single_player else SERVE_INITIAL_SIDE
     is_pause = False
     p1_score = 0
     p2_score = 0
@@ -89,9 +90,6 @@ while return_menu:
 
     while running:
     
-        Collision.collision_detection(game_ball, player_paddles)
-        Collision.wall_collision_detection(game_ball, game_field)
-        Collision.third_wall_collision_detection(game_ball, game_field)
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
@@ -104,6 +102,18 @@ while return_menu:
             elif hud_action == "exit":
                 running = False
 
+            # Throw the ball in two-player mode when the serving player presses SPACE
+            if (
+                not game_field.is_single_player
+                and event.type == pygame.KEYDOWN
+                and serving_side
+                and not game_over_active
+                and not is_pause ):
+
+                if event.key in SERVE_KEYS[serving_side]:
+                    game_ball.throw_from_paddle(serving_side)
+                    serving_side = None
+
             #if the game is over, handle the game over screen events
             if game_over_active and game_over_ui:
                 action = game_over_ui.handle_events(event)
@@ -113,6 +123,7 @@ while return_menu:
                     #when replaying, reset the ball to the last goal side so that the player who lost gets to serve
                     scoreboard.reset()
                     game_ball.reset(last_goal_side)
+                    serving_side = None if game_field.is_single_player else SERVE_INITIAL_SIDE
 
                     #reset scores for two players mode
                     p1_score = 0
@@ -147,8 +158,8 @@ while return_menu:
                     game_over_ui = GameOverScreen(screen, winner_name)
                 else:
                     game_ball.reset(goal_side)
-
-            game_ball.ball_movement()
+                    serving_side = None if game_field.is_single_player else goal_side
+            
             scoreboard.update(dt)
 
             """ball and paddle speed increment with time intervals"""
@@ -159,6 +170,15 @@ while return_menu:
             for paddle in player_paddles.values():
                 paddle.increase_speed(increment)
                 paddle.update(pygame.key.get_pressed(), game_field.inner_rect)
+
+            if not game_field.is_single_player and serving_side is not None:
+                 # If it's two-player mode and a player is serving, update the ball's position to follow the serving paddle
+                game_ball.update_on_paddle(player_paddles[serving_side], serving_side)
+            else:
+                game_ball.ball_movement()
+                Collision.collision_detection(game_ball, player_paddles)
+                Collision.wall_collision_detection(game_ball, game_field)
+                Collision.third_wall_collision_detection(game_ball, game_field)
 
         screen.fill(BG_COLOR)
         game_field.draw(screen)

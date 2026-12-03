@@ -60,10 +60,14 @@ class LiveScoreBoard:
             self.draw_score(screen)
 
 class speed_modifier:
-
+    """Class to manage speed increments for the ball and paddle over time.
+    Attributes:
+        past_ms (int): Accumulated time in milliseconds since the last speed increment.
+    """
     def __init__(self):
         self.past_ms = 0
 
+    # Increment the ball's speed based on elapsed time, up to the maximum speed.
     def ball_speed_increment_with_time_intervals(self, dt):
         self.past_ms += dt
 
@@ -73,6 +77,7 @@ class speed_modifier:
 
         return 0
     
+    # Increment the paddle's speed based on elapsed time, up to the maximum speed.
     def paddle_speed_increment_with_time_intervals(self, dt):
         self.past_ms += dt
 
@@ -104,7 +109,11 @@ class InputBox:
             elif len(self.text) < self.max_length and event.unicode.isprintable():
                 self.text += event.unicode
 
-    def draw(self, surface):
+    def draw(self, surface): 
+        """Draw the input box on the given surface.
+        Args:
+            surface: The Pygame surface to draw the input box on.
+        """
         pygame.draw.rect(surface, self.bg_color, self.rect)
         border = (255, 255, 0) if self.active else (120, 120, 120)
         pygame.draw.rect(surface, border, self.rect, 2)
