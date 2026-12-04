@@ -2,7 +2,7 @@
 # Field class: draws the background and the 3 walls
 # the ball bounces off (top, bottom, and the far side).
 import pygame
-from Shared.settings import FIELD_HORIZONTAL_WALL_COLOR, FIELD_VERTICAL_WALL_COLOR,FIELD_SINGLE_PLAYER_RIGHT_WALL_COLOR, FIELD_DIVIDER_COLOR
+from Shared.settings import FIELD_HORIZONTAL_WALL_COLOR, FIELD_VERTICAL_WALL_COLOR,FIELD_SINGLE_PLAYER_RIGHT_WALL_COLOR, FIELD_DIVIDER_COLOR, FIELD_SINGLE_PLAYER_RIGHT_WALL_THICKNESS
 
 class GameField:
     """Represent the playing field, its boundaries and goal detection."""
@@ -48,7 +48,7 @@ class GameField:
         #Right boundary
         if self.is_single_player:
             right_wall_color = FIELD_SINGLE_PLAYER_RIGHT_WALL_COLOR
-            right_wall_thickness = 40
+            right_wall_thickness = FIELD_SINGLE_PLAYER_RIGHT_WALL_THICKNESS
         else:
             right_wall_color = FIELD_VERTICAL_WALL_COLOR
             right_wall_thickness = self.wall_thickness

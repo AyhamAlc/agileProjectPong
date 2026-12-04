@@ -70,6 +70,9 @@ FIELD_VERTICAL_WALL_COLOR = pygame.Color("#2D3E5F")
 FIELD_SINGLE_PLAYER_RIGHT_WALL_COLOR = pygame.Color("#167D06")
 FIELD_DIVIDER_COLOR = pygame.Color("#A1AEC7")
 
+#Field boundary proparties
+FIELD_SINGLE_PLAYER_RIGHT_WALL_THICKNESS = 40
+
 
 """TextRect styling constants"""
 LEFT_ALIGNMENT = "left"
