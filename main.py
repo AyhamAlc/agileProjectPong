@@ -43,7 +43,7 @@ hud = HUD(screen)
 menu_bg = COLORS['bg_color']
 
 #game ending condition and score storage for two players mode 
-TARGET_SCORE = 1 #Default target score to win the game
+TARGET_SCORE = 8 #Default target score to win the game
 p1_score = 0
 p2_score = 0
 storage = ScoreStorage()
