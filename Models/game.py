@@ -3,8 +3,11 @@
 # Creates the field, ball and paddle and connects them.
 from tkinter import font
 import pygame
-from Shared.settings import BALL_SPEED_INCREMENT,INTERVAL_S, PADDLE_SPEED_INCREMENT
+from Shared.settings import BALL_SPEED_INCREMENT,INTERVAL_S, PADDLE_SPEED_INCREMENT, COLORS
 from Models.textrect import TextRect
+
+window_bg = COLORS['bg_color']
+border_color = COLORS['mint']
 
 class LiveScoreBoard:
 
@@ -115,10 +118,10 @@ class InputBox:
             surface: The Pygame surface to draw the input box on.
         """
         pygame.draw.rect(surface, self.bg_color, self.rect)
-        border = (255, 255, 0) if self.active else (120, 120, 120)
-        pygame.draw.rect(surface, border, self.rect, 2)
+        border = border_color if self.active else (120, 120, 120)
+        pygame.draw.rect(surface, border, self.rect, 2, border_radius=10)
         TextRect.draw_text_in(surface, self.rect, self.text, self.font, self.txt_color, (0, 0, 0, 0))
-
+        
 def run_name_screen(screen, clock, boxes, is_single_player=False):
     title_font = pygame.font.Font(None, 48)
     title = title_font.render("Enter player names", True, (255, 255, 255))
@@ -133,7 +136,7 @@ def run_name_screen(screen, clock, boxes, is_single_player=False):
                 return boxes[0].text or "Player 1", boxes[1].text or "Player 2"
             for box in boxes:
                 box.handle_event(event)
-        screen.fill((0, 0, 0))
+        screen.fill(window_bg)
         TextRect.draw_centered_text(screen, (screen.get_width() // 2, 150), "Enter player names", title_font, (255, 255, 255))
         for box in boxes:
             box.draw(screen)
