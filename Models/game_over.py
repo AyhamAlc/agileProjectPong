@@ -9,9 +9,7 @@ class GameOverScreen:
     def __init__(self, screen, winner_name):
         self.screen = screen
         self.winner_name = winner_name
-        # self.p1_score = p1_score
-        # self.p2_score = p2_score
-        # self.max_rally = max_rally
+
         # Safe Font initialization
         if not pygame.font.get_init():
             pygame.font.init()

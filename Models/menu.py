@@ -59,7 +59,7 @@ class Menu:
         self.button_font = pygame.font.Font(None, 50)
 
         # buttons
-        self.options = ["1 player", "2 player", "Quit"]
+        self.options = ["1 player", "2 player", "High Scores","Quit"]
         self.buttons = []
         for i, option in enumerate(self.options):
             center = (width // 2, 300 + i * 100)

@@ -13,6 +13,8 @@ from Models.game import LiveScoreBoard , speed_modifier, InputBox, run_name_scre
 from Models.game_over import GameOverScreen
 from Views.hud import HUD
 from Models.score_storage import ScoreStorage
+from Views.high_score import HighScoreCard
+
 print(GameField.__module__)
 print(GameField.__init__)
 
@@ -55,9 +57,29 @@ while return_menu:
     menu = Menu(0, 0, WIDTH, HEIGHT, menu_bg)
     choice = menu.run(screen)
     player_paddles = DEFAULT_PADDLES.copy()
+
+
     if choice == "quit":
         pygame.quit()
         raise SystemExit
+    elif choice == "high scores":
+        #if click on high score, then display this part 
+        hs_screen = HighScoreCard(screen)
+        in_hs_screen = True
+        while in_hs_screen:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    raise SystemExit
+                action = hs_screen.handle_event(event)
+                if action == "menu":
+                    in_hs_screen = False
+            #draw background and high score card
+            screen.fill(BG_COLOR)
+            hs_screen.draw()
+            pygame.display.flip()
+            clock.tick(FPS)
+        continue
     elif choice == "1 player":
         game_field.is_single_player = True
         player_paddles.pop("right")

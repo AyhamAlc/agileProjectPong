@@ -38,7 +38,7 @@ class HUD:
         pygame.draw.rect(self.screen,COLORS["btc_sec"], self.pause_rect,border_radius=8)
         pygame.draw.rect(self.screen, COLORS["mint"],self.pause_rect,width=2,border_radius=8)
 
-        symbol = ">" if is_paused else "｜｜"
+        symbol = ">" if is_paused else "||"
         txt_pause = self.font.render(symbol, True, COLORS["mint"])
         self.screen.blit(txt_pause,txt_pause.get_rect(center=self.pause_rect.center))
 
