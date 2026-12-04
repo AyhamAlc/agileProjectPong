@@ -1,4 +1,5 @@
 import pygame
+from Shared.settings import FIELD_SINGLE_PLAYER_RIGHT_WALL_THICKNESS
 
 class Collision:
 
@@ -43,13 +44,18 @@ class Collision:
             
 
     def third_wall_collision_detection(ball, field):
-        """
-        Check for collision between the ball and the third wall (the far side) of the field.
-        If a collision is detected, reverse the ball's horizontal direction.
-        """
-        if not field.is_single_player:
-            return
-        
-        if ball.x - ball.radius <= field.inner_rect.left or ball.x + ball.radius >= field.inner_rect.right:
-            ball.direction = (180 - ball.direction) % 360  # Reverse the ball's horizontal direction
+      """
+        Make the ball bounce off the right boundary in single-player mode.
+        The left boundary remains a goal boundary.
+      """
+
+      if not field.is_single_player:
+        return
+
+      right_wall = field.rect.right - FIELD_SINGLE_PLAYER_RIGHT_WALL_THICKNESS // 2   # Calculate the inner edge of the thicker right wall
+
+      if ball.x + ball.radius >= right_wall:   # Check whether the ball reaches the right wall
+        if ball.direction < 90 or ball.direction > 270:   # Only bounce if the ball is moving towards the right
+          ball.x = right_wall - ball.radius
+          ball.direction = (180 - ball.direction) % 360  # Reverse the ball's horizontal direction
             
