@@ -8,7 +8,7 @@ from Models.collision import Collision
 from Models.paddle import Paddle
 from Models.field import GameField
 from Models.menu import Menu
-from Shared.settings import WIDTH, HEIGHT, FPS, BG_COLOR, PADDLE_SIZES, PADDLE_SPEED, PADDLE_COLOR, SERVE_KEYS, SERVE_INITIAL_SIDE
+from Shared.settings import WIDTH, HEIGHT, FPS, BG_COLOR, PADDLE_SIZES, PADDLE_SPEED, PADDLE_COLOR, SERVE_KEYS, SERVE_INITIAL_SIDE, COLORS
 from Models.game import LiveScoreBoard , speed_modifier, InputBox, run_name_screen
 from Models.game_over import GameOverScreen
 from Views.hud import HUD
@@ -39,8 +39,11 @@ serving_side = None if game_field.is_single_player else SERVE_INITIAL_SIDE
 is_pause = False
 hud = HUD(screen)
 
+#Menu Design variables
+menu_bg = COLORS['bg_color']
+
 #game ending condition and score storage for two players mode 
-TARGET_SCORE = 8 #Default target score to win the game
+TARGET_SCORE = 1 #Default target score to win the game
 p1_score = 0
 p2_score = 0
 storage = ScoreStorage()
@@ -49,7 +52,7 @@ return_menu = True
 
 while return_menu:
     # start menu
-    menu = Menu(0, 0, WIDTH, HEIGHT, BG_COLOR)
+    menu = Menu(0, 0, WIDTH, HEIGHT, menu_bg)
     choice = menu.run(screen)
     player_paddles = DEFAULT_PADDLES.copy()
     if choice == "quit":
@@ -64,13 +67,13 @@ while return_menu:
 
     if not game_field.is_single_player:
         name_boxes = [
-        InputBox(300, 50, 490, 250, font, BG_COLOR, (255, 255, 255), text="Player 1"),
-        InputBox(300, 50, 490, 330, font, BG_COLOR, (255, 255, 255), text="Player 2"),
+        InputBox(300, 50, 490, 250, font, menu_bg, (255, 255, 255), text="Player 1"),
+        InputBox(300, 50, 490, 330, font, menu_bg, (255, 255, 255), text="Player 2"),
         ]
         #p1_name, p2_name = run_name_screen(screen, clock, name_boxes, game_field.is_single_player)
     else:
         name_boxes = [
-        InputBox(300, 50, 490, 250, font, BG_COLOR, (255, 255, 255), text="Player 1"),
+        InputBox(300, 50, 490, 250, font, menu_bg, (255, 255, 255), text="Player 1"),
         ]
 
     p1_name, p2_name = run_name_screen(screen, clock, name_boxes, game_field.is_single_player)

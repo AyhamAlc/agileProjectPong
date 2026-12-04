@@ -1,5 +1,9 @@
 import pygame
 from Models.textrect import TextRect
+import Shared.settings
+
+button_bg = Shared.settings.COLORS["mint"]
+hover_color = Shared.settings.COLORS['mint_hover']
 
 # here is my list of menu_options = ["Start","Options", "Quit"] # for now
 # I need to draw my menu text box woth title "Pong Game" and a button for each menu option stacked 
@@ -11,22 +15,25 @@ from Models.textrect import TextRect
 class Button:
     """A clickable rectangle with a text label."""
 
-    def __init__(self, text, center, font, width=300, height=70, color=(100, 100, 100)):
+    def __init__(self, text, center, font, width=300, height=70, color=button_bg, hover_color=hover_color):
         self.text = text
         self.font = font
         self.color = color
+        self.hover_color = hover_color
         self.rect = pygame.Rect(0, 0, width, height)
         self.rect.center = center
 
     def draw(self, surface):
-        pygame.draw.rect(surface, self.color, self.rect, border_radius=10)
-        pygame.draw.rect(surface, self.color, self.rect, border_radius=30)
+        mouse_pos = pygame.mouse.get_pos()
+        color = self.hover_color if self.rect.collidepoint(mouse_pos) else self.color
+        pygame.draw.rect(surface, color, self.rect, border_radius=10)
+        pygame.draw.rect(surface, color, self.rect, border_radius=30)
         TextRect.draw_text_in(
             surface,
             self.rect,
             self.text,
             self.font,
-            "white",
+            "black",
             (0, 0, 0, 0)  # Transparent background for the text (to keep the rounded corners of the button visible)
         )
 
