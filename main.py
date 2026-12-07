@@ -44,8 +44,8 @@ hud = HUD(screen)
 #Menu Design variables
 menu_bg = COLORS['bg_color']
 
-#game ending condition and score storage for two players mode 
-TARGET_SCORE = 8 #Default target score to win the game
+
+
 p1_score = 0
 p2_score = 0
 storage = ScoreStorage()
@@ -57,7 +57,7 @@ while return_menu:
     menu = Menu(0, 0, WIDTH, HEIGHT, menu_bg)
     choice = menu.run(screen)
     player_paddles = DEFAULT_PADDLES.copy()
-
+    
 
     if choice == "quit":
         pygame.quit()
@@ -83,8 +83,10 @@ while return_menu:
     elif choice == "1 player":
         game_field.is_single_player = True
         player_paddles.pop("right")
+        TARGET_SCORE = 1                    #Ending score for Single Player
     else: # 2 player
         game_field.is_single_player = False
+        TARGET_SCORE = 8                    #Ending score for 2 Player
     clock.tick()
 
     if not game_field.is_single_player:
