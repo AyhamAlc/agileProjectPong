@@ -2,5 +2,6 @@
 __pycache__/
 .DS_Store
 .vscode/
-Data/
+Data/*
+!Data/high_score.sample.json
 test_scores.py

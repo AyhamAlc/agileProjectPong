@@ -1,20 +1,25 @@
 #High Score Card View   
-#Read the saved scores from a json file and display them in a card view
+#This one combined task 100 and task 126. It should be only able to read data. Saving wins losses or streaks are done by task 133. 
+# Read the saved scores from high_scores.json file and display them in a card view
 #Sort them from highest to lowest and display the top 5 scores
 #Open from the main menu and return to the main menu when the return button is clicked
-import os
 import json
+from pathlib import Path
 import pygame
 from Shared.settings import COLORS
 from Views.card import ModalCard
 from Models.textrect import TextRect
 
-SCORE_FILE = "Data/high_scores.json"
+#BUild this file path so that it works on any computer, regardless of the current working directory
+PROJECT_ROOT = Path(__file__).parent.parent
+SCORE_FILE = PROJECT_ROOT /"Data" / "high_score.json"
+
 TOP_AMOUNT = 5
 
-class HighScoreCard(ModalCard):
+class TwoPlayerLeaderboard(ModalCard):
     def __init__(self, screen):
-        super().__init__(screen, width=560, height=560)
+        #change the card size wider due to the extra columns for wins, losses, and best streak
+        super().__init__(screen, width=720, height=560)
         self.screen = screen
         self.font_badge = pygame.font.SysFont(None, 20, bold=True)
         self.font_title = pygame.font.SysFont(None, 40, bold=True)
@@ -26,26 +31,42 @@ class HighScoreCard(ModalCard):
         #return to main menu button
         self.btn_return = pygame.Rect(self.card_rect.centerx - 210, self.card_rect.bottom - 66, 420, 46)
         #read the file when the screen is initialized
-        self.scores = self.load_high_scores(SCORE_FILE)
+        self.players = self.load_high_scores(SCORE_FILE)
 
 
     #load high scores from json file
-    def load_high_scores(self, SCORE_FILE):
-        if not os.path.exists(SCORE_FILE):
-            return []
+    def load_high_scores(self, file_path):
         try:
-            with open(SCORE_FILE, "r") as f:
-                data = json.load(f)
-                formatted_scores = []
-                for name, score_list in data.items():
-                    if score_list:
-                        max_score = max(score_list)
-                        formatted_scores.append({"name": name, "points": max_score})
-                #sort the scores from highest to lowest
-                formatted_scores.sort(key=lambda x: x["points"], reverse=True)
-                return formatted_scores[:TOP_AMOUNT]
+            with open(file_path, "r") as f:
+                data = json.load(f)  
         except (FileNotFoundError, json.JSONDecodeError):
             return []
+
+        if not isinstance(data, dict):
+            return []
+        
+        players = []
+        #default value for players is an empty list, if the file is empty or not found, it will return an empty list
+        for name, stats in data.items():
+            wins = stats.get("wins", 0)
+            losses = stats.get("losses", 0)
+            games = wins + losses
+            #avoid the win ratio dividing by 0 when the player has no wins or losses, set the win ratio to 0
+            if games > 0:
+                win_ratio = round(wins / games * 100)
+            else:
+                win_ratio = 0
+
+            players.append({
+                "name": name,
+                "wins": wins,
+                "losses": losses,
+                "best_streak": stats.get("best_streak", 0),
+                "win_ratio": win_ratio
+            })
+            #sort the players by wins, win ratio, and points in descending order
+        players.sort(key=lambda p: (p["wins"],  p["win_ratio"]),reverse=True)
+        return players[:TOP_AMOUNT]
 
     #handle event of returning back to main menu
     def handle_event(self, event):
@@ -66,27 +87,40 @@ class HighScoreCard(ModalCard):
         badge_rect.center = (self.card_rect.centerx, self.card_rect.top + 32)
         pygame.draw.rect(self.screen, COLORS["mint"], badge_rect, width=1, border_radius=13)
         
-        TextRect.draw_text_in(self.screen, badge_rect, "High Scores", self.font_badge, COLORS["mint"], COLORS["card_bg"])
+        TextRect.draw_text_in(self.screen, badge_rect, "Two Player", self.font_badge, COLORS["mint"], COLORS["card_bg"])
 
-        TextRect.draw_centered_text(self.screen, (self.card_rect.centerx, self.card_rect.top + 75), "High Scores", self.font_title, COLORS["text_light"])
-        TextRect.draw_centered_text(self.screen, (self.card_rect.centerx, self.card_rect.top + 105), "Top match results", self.font_sub, COLORS["text_muted"])
+        TextRect.draw_centered_text(self.screen, (self.card_rect.centerx, self.card_rect.top + 75), "Leaderboard", self.font_title, COLORS["text_light"])
+        TextRect.draw_centered_text(self.screen, (self.card_rect.centerx, self.card_rect.top + 105), "Beat the best record!", self.font_sub, COLORS["text_muted"])
+
+
+        #redraw the table header based on the x position of every column
+        left = self.card_rect.left
+        col_rank = left + 50
+        col_player = left + 160
+        col_wins = left + 380
+        col_losses = left + 440
+        col_rate = left + 520
+        col_streak = left + 630
 
         #draw high score rows
-        th_y = self.card_rect.top + 140
-        self.screen.blit(self.font_th.render("Rank", True, COLORS["text_muted"]), (self.card_rect.left + 50, th_y))
-        self.screen.blit(self.font_th.render("Player", True, COLORS["text_muted"]), (self.card_rect.left + 160, th_y))
-        self.screen.blit(self.font_th.render("Points", True, COLORS["text_muted"]), (self.card_rect.right - 120, th_y))         
-        pygame.draw.line(self.screen, COLORS["text_muted"], (self.card_rect.left + 40, th_y + 24), (self.card_rect.right - 40, th_y + 24), 1)
+        th_y = self.card_rect.top + 150
+        TextRect.draw_centered_text(self.screen, (col_rank, th_y), "Rank", self.font_th, COLORS["text_muted"])
+        TextRect.draw_centered_text(self.screen, (col_player, th_y), "Player", self.font_th, COLORS["text_muted"])
+        TextRect.draw_centered_text(self.screen, (col_wins, th_y), "Wins", self.font_th, COLORS["text_muted"])
+        TextRect.draw_centered_text(self.screen, (col_losses, th_y), "Losses", self.font_th, COLORS["text_muted"])
+        TextRect.draw_centered_text(self.screen, (col_rate, th_y), "Win Rate", self.font_th, COLORS["text_muted"])  
+        TextRect.draw_centered_text(self.screen, (col_streak, th_y), "Streak", self.font_th, COLORS["text_muted"])
+
+        pygame.draw.line(self.screen, COLORS["text_muted"], (left + 40, th_y + 14), (self.card_rect.right - 30, th_y + 14), 1)
 
         #draw rows of high scores
-        y = th_y + 40
-        rank = 1
+        y = th_y + 45
         #show no players if there are no scores
-        if not self.scores:
+        if not self.players:
             TextRect.draw_centered_text(self.screen, (self.card_rect.centerx, y), "No players yet", self.font_row, COLORS["text_muted"])
         else:
             rank = 1
-            for score in self.scores:
+            for score in self.players:
                 if rank == 1:
                     color  = COLORS["gold"]
                 elif rank == 2:
@@ -95,12 +129,30 @@ class HighScoreCard(ModalCard):
                     color = COLORS["text_light"]
                 else:
                     color = COLORS["text_light"]
-                TextRect.draw_centered_text(self.screen, (self.card_rect.left + 80, y), str(rank), self.font_row, color)
-                TextRect.draw_centered_text(self.screen, (self.card_rect.left + 240, y), score.get("name", "Unknown"), self.font_row, COLORS["text_light"])
-                TextRect.draw_centered_text(self.screen, (self.card_rect.right - 80, y), str(score.get("points", 0)), self.font_row, COLORS["text_light"])
+                TextRect.draw_centered_text(self.screen, (col_rank, y), str(rank), self.font_row, color)
+                TextRect.draw_centered_text(self.screen, (col_player, y), score.get("name", "Unknown"), self.font_row, COLORS["text_light"])
+                TextRect.draw_centered_text(self.screen, (col_wins, y), str(score.get("wins", 0)), self.font_row, COLORS["text_light"])
+                TextRect.draw_centered_text(self.screen, (col_losses, y), str(score.get("losses", 0)), self.font_row, COLORS["text_light"])
+                TextRect.draw_centered_text(self.screen, (col_rate, y), str(score["win_ratio"]) + "%", self.font_row, COLORS["text_light"])
+                TextRect.draw_centered_text(self.screen, (col_streak, y), str(score["best_streak"]), self.font_row, COLORS["text_light"])
                 y += 40
                 rank += 1
 
         #draw return button
         pygame.draw.rect(self.screen, COLORS["mint"], self.btn_return, border_radius=8)
         TextRect.draw_text_in(self.screen, self.btn_return, "Return to Menu", self.font_btn, COLORS["text_dark"], (0, 0, 0, 0))
+##task 127 can open this screen from the main menu and return to the main menu when the return button is clicked.
+    def run(self):
+        running = True
+        while running:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    raise SystemExit
+                action = self.handle_event(event)
+                if action == "menu":
+                    running = False
+
+            self.screen.fill(COLORS["bg_color"])
+            self.draw()
+            pygame.display.flip()
