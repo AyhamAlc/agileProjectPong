@@ -196,12 +196,17 @@ while return_menu:
             scoreboard.update(dt)
 
             """ball and paddle speed increment with time intervals"""
-            increment = speed_control.ball_speed_increment_with_time_intervals(dt)
+            awaiting_serve = not game_field.is_single_player and serving_side is not None
+            increment = 0
+            if not awaiting_serve:
+                increment = speed_control.ball_speed_increment_with_time_intervals(dt)
+            
             if increment > 0:
                 game_ball.increase_speed(increment)
-
+                for paddle in player_paddles.values():
+                    paddle.increase_speed(increment)
+            
             for paddle in player_paddles.values():
-                paddle.increase_speed(increment)
                 paddle.update(pygame.key.get_pressed(), game_field.inner_rect)
 
             if not game_field.is_single_player and serving_side is not None:
