@@ -59,7 +59,7 @@ class Menu:
         self.button_font = pygame.font.Font(None, 50)
 
         # buttons
-        self.options = ["1 player", "2 player", "High Scores","Quit"]
+        self.options = ["Play", "High Scores","Quit"]
         self.buttons = []
         for i, option in enumerate(self.options):
             center = (width // 2, 300 + i * 100)
@@ -99,3 +99,43 @@ class Menu:
                     
             self.draw(surface)
             pygame.display.flip()
+
+class SelectModeScreen:
+    def __init__(self,screen,bg_color, ):
+        self.screen = screen
+        self.bg_color = bg_color
+        
+
+        self.title_font = pygame.font.Font(None, 80)
+        self.button_font = pygame.font.Font(None, 50)
+
+         # buttons
+        self.options = ["1 player", "2 players", "Back"]
+        self.buttons = []
+        self.results = ["single", "two", "back"]
+        for i, option in enumerate(self.options):
+             center = (screen.get_width() // 2, 300 + i * 100)
+             self.buttons.append(Button(option, center, self.button_font))
+
+    def run(self,screen):
+         clock = pygame.time.Clock()
+         title = self.title_font.render("Select mode", True, "white")
+         title_rect = title.get_rect(center=(screen.get_width() // 2, 150))
+
+         while True:
+             for event in pygame.event.get():
+                 if event.type == pygame.QUIT:
+                     pygame.quit()
+                     raise SystemExit
+                 if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                     for i, button in enumerate(self.buttons):
+                           if button.is_clicked(event.pos):
+                               return self.results[i]
+
+             self.screen.fill(self.bg_color)
+             self.screen.blit(title, title_rect)
+             for button in self.buttons:
+                 button.draw(self.screen)
+             pygame.display.flip()
+             clock.tick(60)
+        
