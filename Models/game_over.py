@@ -6,9 +6,11 @@ from Models.textrect import TextRect
 
 class GameOverScreen:
 
-    def __init__(self, screen, winner_name):
+    def __init__(self, screen, winner_name, is_single_player=False, time_ms=None):
         self.screen = screen
         self.winner_name = winner_name
+        self.is_single_player = is_single_player
+        self.time_ms = time_ms
 
         # Safe Font initialization
         if not pygame.font.get_init():
@@ -80,6 +82,8 @@ class GameOverScreen:
 
         #draw the title
         title_str = f"{self.winner_name} Wins!"
+        if self.is_single_player:
+            title_str = "You missed the ball"
         title_rect = self.font_title.render(title_str, True, COLORS["text_light"]).get_rect(
             center=(self.card_rect.centerx, self.card_rect.top + 80))
         TextRect.draw_text_in(
@@ -93,6 +97,8 @@ class GameOverScreen:
 
         # draw the winner text
         winner_str = f"Congratulations {self.winner_name} reached the target!"
+        if self.is_single_player:
+            winner_str = f"You survived {self.time_ms // 1000} s"
         winner_rect = self.font_normal.render(winner_str, True, COLORS["mint"]).get_rect(
             center=(self.card_rect.centerx, self.card_rect.top + 120))
         TextRect.draw_text_in(
