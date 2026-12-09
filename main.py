@@ -7,7 +7,7 @@ from Models.ball import ball
 from Models.collision import Collision
 from Models.paddle import Paddle
 from Models.field import GameField
-from Models.menu import Menu
+from Models.menu import Menu, SelectModeScreen
 from Shared.settings import WIDTH, HEIGHT, FPS, BG_COLOR, PADDLE_SIZES, PADDLE_SPEED, PADDLE_COLOR, SERVE_KEYS, SERVE_INITIAL_SIDE, COLORS
 from Models.game import LiveScoreBoard , speed_modifier, InputBox, run_name_screen
 from Models.game_over import GameOverScreen
@@ -80,13 +80,16 @@ while return_menu:
             pygame.display.flip()
             clock.tick(FPS)
         continue
-    elif choice == "1 player":
-        game_field.is_single_player = True
-        player_paddles.pop("right")
-        TARGET_SCORE = 1                    #Ending score for Single Player
-    else: # 2 player
-        game_field.is_single_player = False
-        TARGET_SCORE = 8                    #Ending score for 2 Player
+    elif choice == "play":
+      mode = SelectModeScreen(screen, menu_bg).run(screen)
+      if mode == "back":
+          continue
+
+      single = (mode == "single")
+      game_field.is_single_player = single
+      TARGET_SCORE = 1 if single else 8
+      if single:
+          player_paddles.pop("right")                   
     clock.tick()
 
     if not game_field.is_single_player:
