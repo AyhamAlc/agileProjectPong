@@ -188,7 +188,7 @@ while return_menu:
                     else:
                         storage.save_time(p1_name, scoreboard.past_ms // 1000)
                     winner_name = p1_name if goal_side == "right" else p2_name
-                    game_over_ui = GameOverScreen(screen, winner_name)
+                    game_over_ui = GameOverScreen(screen, winner_name,game_field.is_single_player,scoreboard.past_ms)
                 else:
                     game_ball.reset(goal_side)
                     serving_side = None if game_field.is_single_player else goal_side
