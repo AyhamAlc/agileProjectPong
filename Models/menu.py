@@ -1,6 +1,7 @@
 import pygame
 from Models.textrect import TextRect
 import Shared.settings
+from Views.instruction import InstructionsScreen
 
 button_bg = Shared.settings.COLORS["mint"]
 hover_color = Shared.settings.COLORS['mint_hover']
@@ -59,10 +60,10 @@ class Menu:
         self.button_font = pygame.font.Font(None, 50)
 
         # buttons
-        self.options = ["Play", "High Scores","Quit"]
+        self.options = ["Play", "High Scores", "Tutorial", "Quit"]
         self.buttons = []
         for i, option in enumerate(self.options):
-            center = (width // 2, 300 + i * 100)
+            center = (width // 2, 270 + i * 95)
             self.buttons.append(Button(option, center, self.button_font))
 
     def draw(self, surface):
@@ -99,6 +100,27 @@ class Menu:
                     
             self.draw(surface)
             pygame.display.flip()
+
+    def run_instructions(self, screen, bg_color):
+
+        view = InstructionsScreen(screen)
+        clock = pygame.time.Clock()
+
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    raise SystemExit
+                if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                    if view.button_return.collidepoint(event.pos):
+                        return "menu"
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                    return "menu"
+
+            screen.fill(bg_color)
+            view.draw()
+            pygame.display.flip()
+            clock.tick(60)
 
 class SelectModeScreen:
     def __init__(self,screen,bg_color, ):
