@@ -1,5 +1,5 @@
 #High Score Card View   
-#This one combined task 100 and task 126. It should be only able to read data. Saving wins losses or streaks are done by task 133. 
+#This one combined task 100, task 126, and task 133 related to 2P leaderboards. It should be only able to read data. Saving wins losses or streaks are done by task 133. 
 # Read the saved scores from high_scores.json file and display them in a card view
 #Sort them from highest to lowest and display the top 5 scores
 #Open from the main menu and return to the main menu when the return button is clicked
@@ -12,9 +12,10 @@ from Models.textrect import TextRect
 
 #BUild this file path so that it works on any computer, regardless of the current working directory
 PROJECT_ROOT = Path(__file__).parent.parent
-SCORE_FILE = PROJECT_ROOT /"Data" / "high_score.json"
-
+#SCORE_FILE = PROJECT_ROOT /"Data" / "high_score.sample.json"#testing the sample data when no players are available
+SCORE_FILE = PROJECT_ROOT /"Data" / "scores.json" #use this file when the game is running normally
 TOP_AMOUNT = 5
+WIN_SCORE = 8
 
 class TwoPlayerLeaderboard(ModalCard):
     def __init__(self, screen):
@@ -44,25 +45,47 @@ class TwoPlayerLeaderboard(ModalCard):
 
         if not isinstance(data, dict):
             return []
-        
+        return self.process_high_scores(data)
+    
+    
+    def process_high_scores(self, data):
+
         players = []
         #default value for players is an empty list, if the file is empty or not found, it will return an empty list
         for name, stats in data.items():
-            wins = stats.get("wins", 0)
-            losses = stats.get("losses", 0)
+            #skip players with no playing record
+            if isinstance(stats,list):
+                scores = stats
+                best_streak = "-"
+            elif isinstance(stats, dict):
+                scores = stats.get("scores", [])
+                best_streak = stats.get("best_streak", "-") 
+            else:
+                continue
+
+            wins = 0
+            losses = 0
+            #count the number of wins and losses for each player    
+            for score in scores:
+                if not isinstance(score, int):
+                    continue
+                if score >= WIN_SCORE:
+                    wins += 1
+                else:
+                    losses += 1
+
             games = wins + losses
             #avoid the win ratio dividing by 0 when the player has no wins or losses, set the win ratio to 0
-            if games > 0:
-                win_ratio = round(wins / games * 100)
-            else:
-                win_ratio = 0
+            if games == 0:
+                continue
+            win_ratio = round(wins / games * 100)
 
             players.append({
                 "name": name,
                 "wins": wins,
                 "losses": losses,
-                "best_streak": stats.get("best_streak", 0),
-                "win_ratio": win_ratio
+                "win_ratio": win_ratio,
+                "best_streak": best_streak
             })
             #sort the players by wins, win ratio, and points in descending order
         players.sort(key=lambda p: (p["wins"],  p["win_ratio"]),reverse=True)
@@ -134,7 +157,7 @@ class TwoPlayerLeaderboard(ModalCard):
                 TextRect.draw_centered_text(self.screen, (col_wins, y), str(score.get("wins", 0)), self.font_row, COLORS["text_light"])
                 TextRect.draw_centered_text(self.screen, (col_losses, y), str(score.get("losses", 0)), self.font_row, COLORS["text_light"])
                 TextRect.draw_centered_text(self.screen, (col_rate, y), str(score["win_ratio"]) + "%", self.font_row, COLORS["text_light"])
-                TextRect.draw_centered_text(self.screen, (col_streak, y), str(score["best_streak"]), self.font_row, COLORS["text_light"])
+                TextRect.draw_centered_text(self.screen, (col_streak, y), str(score.get("best_streak", "-")), self.font_row, COLORS["text_light"])
                 y += 40
                 rank += 1
 

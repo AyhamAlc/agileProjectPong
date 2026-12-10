@@ -1,38 +1,37 @@
 {
-    "Alice":{
-        "wins": 4,
-        "losses": 1,
-        "streak": 3,
-        "best_streak": 3    
-    },
-    "Bob":{
-        "wins": 3,
-        "losses": 2,
-        "streak": 2,
-        "best_streak": 2
-    },
-    "Charlie":{
-        "wins": 2,
-        "losses": 3,
-        "streak": 1,
-        "best_streak": 1
-    },      
-    "Daniel":{
-        "wins": 3,
-        "losses": 2,
-        "streak": 2,
-        "best_streak": 2
-    },
-    "Eve":{
-        "wins": 1,
-        "losses": 4,
-        "streak": 0,
-        "best_streak": 0
-    },
-    "Felix":{
-        "wins": 0,
-        "losses": 5,
-        "streak": 0,
-        "best_streak": 0
-    }
+    "Alice":[
+        8,
+        8,
+        5, 
+        8
+    ],
+    "Bob":[
+        7,
+        6,
+        4,
+        7
+    ],
+    "Charlie":[
+        2,
+        3,
+        1,
+        1
+    ],
+    "Daniel":[
+        3,
+        2,
+        2,
+        2
+    ],
+    "Eve":[
+        9,
+        9,
+        10,
+        9
+    ],
+    "Frank":[
+        5,
+        4
+    ],
+    "Grace":[]
 }
