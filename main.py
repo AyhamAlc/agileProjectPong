@@ -12,7 +12,7 @@ from Shared.settings import WIDTH, HEIGHT, FPS, BG_COLOR, PADDLE_SIZES, PADDLE_S
 from Models.game import LiveScoreBoard , speed_modifier, InputBox, run_name_screen
 from Models.game_over import GameOverScreen
 from Models.score_storage import ScoreStorage   
-from Views.high_score import TwoPlayerLeaderboard
+from Views.high_score import TwoPlayerLeaderboard, HighScoreModeSelection
 from Views.hud import HUD
 print(GameField.__module__)
 print(GameField.__init__)
@@ -62,24 +62,20 @@ while return_menu:
         pygame.quit()
         raise SystemExit
     elif choice == "high scores":
-        ##TEST TASK 126 data 
-        TwoPlayerLeaderboard(screen).run()
-        #if click on high score, then display this part 
-        # hs_screen = TwoPlayerLeaderboard(screen)
-        # in_hs_screen = True
-        # while in_hs_screen:
-        #     for event in pygame.event.get():
-        #         if event.type == pygame.QUIT:
-        #             pygame.quit()
-        #             raise SystemExit
-        #         action = hs_screen.handle_event(event)
-        #         if action == "menu":
-        #             in_hs_screen = False
-        #     #draw background and high score card
-        #     screen.fill(BG_COLOR)
-        #     hs_screen.draw()
-        #     pygame.display.flip()
-        #     clock.tick(FPS)
+        # Open the screen for selecting a leaderboard mode
+        selection = HighScoreModeSelection(screen)
+        action = selection.run()
+        
+        if action == "two_player":
+
+            # Open the Two Player leaderboard
+            TwoPlayerLeaderboard(screen).run()
+
+        elif action == "single_player":
+
+            # Temporary until the Single Player leaderboard is connected
+            print("Single Player leaderboard selected")
+       
         continue
     elif choice == "play":
       mode = SelectModeScreen(screen, menu_bg).run(screen)

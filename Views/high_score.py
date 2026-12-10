@@ -156,3 +156,119 @@ class TwoPlayerLeaderboard(ModalCard):
             self.screen.fill(COLORS["bg_color"])
             self.draw()
             pygame.display.flip()
+            
+class HighScoreModeSelection(ModalCard):
+    def __init__(self, screen):
+        super().__init__(screen, width=560, height=560)
+        self.screen = screen
+
+        self.font_title = pygame.font.SysFont(None, 40, bold=True)
+        self.font_sub = pygame.font.SysFont(None, 22)
+        self.font_btn = pygame.font.SysFont(None, 24, bold=True)
+        
+        # Single-player button
+        self.btn_single = pygame.Rect(self.card_rect.centerx - 170, self.card_rect.top + 190, 340, 55)
+
+        # Two-player button
+        self.btn_two = pygame.Rect(self.card_rect.centerx - 170, self.card_rect.top + 270, 340, 55)    
+        
+        #Return to menu button
+        self.btn_return = pygame.Rect(self.card_rect.centerx - 170, self.card_rect.bottom - 80, 340, 45)       
+        
+    # Handle button clicks
+    def handle_event(self, event):
+
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+
+            if self.btn_single.collidepoint(event.pos):
+                return "single_player"
+
+            if self.btn_two.collidepoint(event.pos):
+                return "two_player"
+
+            if self.btn_return.collidepoint(event.pos):
+                return "menu"
+
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            return "menu"
+
+        return None
+    
+     # Draw the selection screen
+    def draw(self):
+
+        super().draw(self.screen)
+
+        TextRect.draw_centered_text(
+            self.screen,
+            (self.card_rect.centerx, self.card_rect.top + 90),
+            "High Scores",
+            self.font_title,
+            COLORS["text_light"]
+        )
+
+        TextRect.draw_centered_text(
+            self.screen,
+            (self.card_rect.centerx, self.card_rect.top + 130),
+            "Choose a game mode",
+            self.font_sub,
+            COLORS["text_muted"]
+        )
+
+        # Single-player button
+        pygame.draw.rect(
+            self.screen, COLORS["mint"],
+            self.btn_single, border_radius=8
+        )
+
+        TextRect.draw_text_in(
+            self.screen, self.btn_single,
+            "Single Player", self.font_btn,
+            COLORS["text_dark"], (0, 0, 0, 0)
+        )
+
+        # Two-player button
+        pygame.draw.rect(
+            self.screen, COLORS["mint"],
+            self.btn_two, border_radius=8
+        )
+
+        TextRect.draw_text_in(
+            self.screen, self.btn_two,
+            "Two Player", self.font_btn,
+            COLORS["text_dark"], (0, 0, 0, 0)
+        )
+
+        # Return button
+        pygame.draw.rect(
+            self.screen, COLORS["btc_sec"],
+            self.btn_return, border_radius=8
+        )
+
+        TextRect.draw_text_in(
+            self.screen, self.btn_return,
+            "Return to Menu", self.font_btn,
+            COLORS["text_light"], (0, 0, 0, 0)
+        )
+
+    # Run the selection screen
+    def run(self):
+
+        while True:
+
+            for event in pygame.event.get():
+
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    raise SystemExit
+
+                action = self.handle_event(event)
+
+                if action is not None:
+                    return action
+
+            self.screen.fill(COLORS["bg_color"])
+
+            self.draw()
+
+            pygame.display.flip()
