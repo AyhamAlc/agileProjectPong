@@ -249,11 +249,10 @@ while return_menu:
             
         pygame.display.flip()
         dt = clock.tick(FPS)
-
-    # game ended (menu, quit, HUD exit, window closed)
-    if not game_field.is_single_player and not game_over_active:
-        storage.save_scores(p1_name, p1_score, p2_name, p2_score)
-    else:
+        
+    # Game ended (menu, quit, HUD exit, window closed)
+    # Save single-player time when the game ends
+    if game_field.is_single_player:
         storage.save_time(p1_name, scoreboard.past_ms // 1000)
         
 pygame.quit()

@@ -90,14 +90,14 @@ class ScoreStorage:
             scores = json.load(file)
         #update the dictionary
         for name, score in [(player1, score1), (player2, score2)]:
-            if score == 0:
-                continue
+
             if name not in scores:
                 scores[name] = []
-            if score not in scores[name]:
-                scores[name].append(score)
+                # Save every match result, including zero and duplicates
+            scores[name].append(score)
+        # Save updated scores        
         with open(self.scores_path, "w") as file:
-                json.dump(scores, file)
+                json.dump(scores, file, indent=4)
 
     def save_time(self, name, seconds):
         #load current times
