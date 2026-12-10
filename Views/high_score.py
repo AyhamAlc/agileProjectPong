@@ -54,25 +54,29 @@ class TwoPlayerLeaderboard(ModalCard):
         #default value for players is an empty list, if the file is empty or not found, it will return an empty list
         for name, stats in data.items():
             #skip players with no playing record
-            if isinstance(stats,list):
+            if isinstance(stats, list):
                 scores = stats
-                best_streak = "-"
             elif isinstance(stats, dict):
                 scores = stats.get("scores", [])
-                best_streak = stats.get("best_streak", "-") 
             else:
                 continue
 
             wins = 0
             losses = 0
+            current_streak = 0
+            best_streak = 0
             #count the number of wins and losses for each player    
             for score in scores:
                 if not isinstance(score, int):
                     continue
                 if score >= WIN_SCORE:
                     wins += 1
+                    current_streak += 1                  
+                    best_streak = max(best_streak, current_streak)    # Update best streak if current streak is higher
+
                 else:
                     losses += 1
+                    current_streak = 0
 
             games = wins + losses
             #avoid the win ratio dividing by 0 when the player has no wins or losses, set the win ratio to 0
@@ -132,7 +136,7 @@ class TwoPlayerLeaderboard(ModalCard):
         TextRect.draw_centered_text(self.screen, (col_wins, th_y), "Wins", self.font_th, COLORS["text_muted"])
         TextRect.draw_centered_text(self.screen, (col_losses, th_y), "Losses", self.font_th, COLORS["text_muted"])
         TextRect.draw_centered_text(self.screen, (col_rate, th_y), "Win Rate", self.font_th, COLORS["text_muted"])  
-        TextRect.draw_centered_text(self.screen, (col_streak, th_y), "Streak", self.font_th, COLORS["text_muted"])
+        TextRect.draw_centered_text(self.screen, (col_streak, th_y), "Best Streak", self.font_th, COLORS["text_muted"])
 
         pygame.draw.line(self.screen, COLORS["text_muted"], (left + 40, th_y + 14), (self.card_rect.right - 30, th_y + 14), 1)
 
@@ -157,7 +161,7 @@ class TwoPlayerLeaderboard(ModalCard):
                 TextRect.draw_centered_text(self.screen, (col_wins, y), str(score.get("wins", 0)), self.font_row, COLORS["text_light"])
                 TextRect.draw_centered_text(self.screen, (col_losses, y), str(score.get("losses", 0)), self.font_row, COLORS["text_light"])
                 TextRect.draw_centered_text(self.screen, (col_rate, y), str(score["win_ratio"]) + "%", self.font_row, COLORS["text_light"])
-                TextRect.draw_centered_text(self.screen, (col_streak, y), str(score.get("best_streak", "-")), self.font_row, COLORS["text_light"])
+                TextRect.draw_centered_text(self.screen, (col_streak, y), str(score.get("best_streak", 0)), self.font_row, COLORS["text_light"])
                 y += 40
                 rank += 1
 
