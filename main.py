@@ -8,8 +8,8 @@ from Models.collision import Collision
 from Models.paddle import Paddle
 from Models.field import GameField
 from Views.instruction import InstructionsScreen
-from Models.menu import Menu, SelectModeScreen
-from Shared.settings import WIDTH, HEIGHT, FPS, BG_COLOR, PADDLE_SIZES, PADDLE_SPEED, PADDLE_COLOR, SERVE_KEYS, SERVE_INITIAL_SIDE, COLORS
+from Models.menu import Menu, SelectModeScreen, SettingsScreen
+from Shared.settings import WIDTH, HEIGHT, FPS, BG_COLOR, PADDLE_SIZES, PADDLE_SPEED, PADDLE_COLORS, PADDLE_COLOR, SERVE_KEYS, SERVE_INITIAL_SIDE, COLORS, TABLE_COLORS
 from Models.game import LiveScoreBoard , speed_modifier, InputBox, run_name_screen
 from Models.game_over import GameOverScreen
 from Models.score_storage import ScoreStorage   
@@ -57,6 +57,10 @@ while return_menu:
     menu = Menu(0, 0, WIDTH, HEIGHT, menu_bg)
     choice = menu.run(screen)
     player_paddles = DEFAULT_PADDLES.copy()
+    player_paddles = DEFAULT_PADDLES.copy()
+    paddle_color = PADDLE_COLORS
+    for paddle in player_paddles.values():
+        paddle.color = PADDLE_COLORS[0]
     
 
     if choice == "quit":
@@ -93,6 +97,9 @@ while return_menu:
       TARGET_SCORE = 1 if single else 8
       if single:
           player_paddles.pop("right")                   
+    elif choice == "settings":
+         SettingsScreen(screen, menu_bg).run(screen)
+         continue
     clock.tick()
 
     if not game_field.is_single_player:
@@ -232,7 +239,7 @@ while return_menu:
                 Collision.wall_collision_detection(game_ball, game_field)
                 Collision.third_wall_collision_detection(game_ball, game_field)
 
-        screen.fill(BG_COLOR)
+        screen.fill(TABLE_COLORS[0])
         game_field.draw(screen)
         game_ball.draw(screen)
         for paddle in player_paddles.values():

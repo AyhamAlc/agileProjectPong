@@ -58,6 +58,7 @@ class Menu:
         self.bg_color = bg_color
         self.title_font = pygame.font.Font(None, 80)
         self.button_font = pygame.font.Font(None, 50)
+        self.settings_font = pygame.font.Font(None, 30)
 
         # buttons
         self.options = ["Play", "High Scores", "Tutorial", "Quit"]
@@ -65,6 +66,7 @@ class Menu:
         for i, option in enumerate(self.options):
             center = (width // 2, 270 + i * 95)
             self.buttons.append(Button(option, center, self.button_font))
+        self.corner_button = Button("Settings", (self.width - 90, 40), self.settings_font, width=150, height=50)
 
     def draw(self, surface):
         # clear the window
@@ -86,6 +88,7 @@ class Menu:
         # draw the buttons
         for button in self.buttons:
             button.draw(surface)
+        self.corner_button.draw(surface)
 
 
     def run(self, surface):
@@ -94,6 +97,8 @@ class Menu:
                 if event.type == pygame.QUIT:
                     return "quit"
                 elif event.type == pygame.MOUSEBUTTONDOWN:
+                    if self.corner_button.is_clicked(event.pos):
+                            return "settings"
                     for button in self.buttons:
                         if button.is_clicked(event.pos):
                             return button.text.lower()   # "1 player", "2 player", or "Quit"
@@ -160,4 +165,63 @@ class SelectModeScreen:
                  button.draw(self.screen)
              pygame.display.flip()
              clock.tick(60)
-        
+
+class SettingsScreen:
+    
+    def __init__(self, screen, bg_color):
+        self.screen = screen
+        self.bg_color = bg_color
+        self.title_font = pygame.font.Font(None, 80)
+        self.button_font = pygame.font.Font(None, 50)
+
+        cx = screen.get_width() // 2
+        self.options = ["Ball color", "Paddle color", "Table color", "Back"]
+        self.buttons = []
+        for i, option in enumerate(self.options):
+            center = (cx - 40, 270 + i * 95)
+            self.buttons.append(Button(option, center, self.button_font))
+
+    def draw_swatch(self, button, color):
+        swatch = pygame.Rect(button.rect.right + 20, 0, 50, 50)
+        swatch.centery = button.rect.centery
+        pygame.draw.rect(self.screen, color, swatch, border_radius=8)
+        pygame.draw.rect(self.screen, "white", swatch, width=2, border_radius=8)
+
+    def run(self, screen):
+        clock = pygame.time.Clock()
+        title_str = "Settings"
+        title_rect = self.title_font.render(title_str, True, "white").get_rect(
+            center=(screen.get_width() // 2, 140)
+        )
+        ball = Shared.settings.BALL_COLORS
+        paddle = Shared.settings.PADDLE_COLORS
+        table = Shared.settings.TABLE_COLORS
+
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    raise SystemExit
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                    return "menu"
+                if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                    if self.buttons[0].is_clicked(event.pos):
+                        ball.append(ball.pop(0))
+                    elif self.buttons[1].is_clicked(event.pos):
+                        paddle.append(paddle.pop(0))
+                    elif self.buttons[2].is_clicked(event.pos):
+                        table.append(table.pop(0))
+                    elif self.buttons[3].is_clicked(event.pos):
+                        return "menu"
+
+            self.screen.fill(self.bg_color)
+            TextRect.draw_text_in(
+                self.screen, title_rect, title_str, self.title_font, "white", self.bg_color
+            )
+            for button in (self.buttons[0], self.buttons[1], self.buttons[2], self.buttons[3]):
+                button.draw(self.screen)
+            self.draw_swatch(self.buttons[0], ball[0])
+            self.draw_swatch(self.buttons[1], paddle[0])
+            self.draw_swatch(self.buttons[2], table[0])
+            pygame.display.flip()
+            clock.tick(60)

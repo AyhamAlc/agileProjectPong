@@ -1,7 +1,7 @@
 import pygame
 import math
 import random
-from Shared.settings import X_CORD_CIRCLE, Y_CORD_CIRCLE, RADIUS, BALL_COLOR , BALL_INITIAL_SPEED, BALL_MAX_SPEED, SERVE_INITIAL_OFFSET, SERVE_INITIAL_SLIDE_DIR, SERVE_SLIDE_SPEED, SERVE_MAX_ANGLE
+from Shared.settings import X_CORD_CIRCLE, Y_CORD_CIRCLE, RADIUS, BALL_COLORS, BALL_INITIAL_SPEED, BALL_MAX_SPEED, SERVE_INITIAL_OFFSET, SERVE_INITIAL_SLIDE_DIR, SERVE_SLIDE_SPEED, SERVE_MAX_ANGLE
 
 class ball:
     """Represents the game ball."""
@@ -23,7 +23,7 @@ class ball:
         self.x = float(X_CORD_CIRCLE)
         self.y = float(Y_CORD_CIRCLE)
         self.radius = RADIUS
-        self.color = BALL_COLOR
+        self.color = BALL_COLORS[0]
         self.initial_speed = BALL_INITIAL_SPEED
         self.current_speed = BALL_INITIAL_SPEED
         self.max_speed = BALL_MAX_SPEED
