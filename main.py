@@ -7,6 +7,7 @@ from Models.ball import ball
 from Models.collision import Collision
 from Models.paddle import Paddle
 from Models.field import GameField
+from Views.instruction import InstructionsScreen
 from Models.menu import Menu, SelectModeScreen
 from Shared.settings import WIDTH, HEIGHT, FPS, BG_COLOR, PADDLE_SIZES, PADDLE_SPEED, PADDLE_COLOR, SERVE_KEYS, SERVE_INITIAL_SIDE, COLORS
 from Models.game import LiveScoreBoard , speed_modifier, InputBox, run_name_screen
@@ -61,6 +62,11 @@ while return_menu:
     if choice == "quit":
         pygame.quit()
         raise SystemExit
+    
+    elif choice == "tutorial":
+        menu.run_instructions(screen, menu_bg)
+        continue
+
     elif choice == "high scores":
         # Open the screen for selecting a leaderboard mode
         selection = HighScoreModeSelection(screen)
@@ -115,6 +121,8 @@ while return_menu:
     p2_score = 0
     running = True
     dt = 0
+    show_popup = True  # Flag to control the display of the popup message
+    popup = InstructionsScreen(screen, "single" if game_field.is_single_player else "double")
     clock.tick()
 
     while running:
@@ -123,6 +131,12 @@ while return_menu:
             if event.type == pygame.QUIT:
                 running = False
                 return_menu = False
+
+            if show_popup:
+                if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and popup.button_return.collidepoint(event.pos):
+                    show_popup = False 
+                    clock.tick()  # Reset the clock to avoid a large dt after the popup
+                continue  # Skip the rest of the event handling while the popup is shown    
 
             #listen to events from HUD
             hud_action = hud.handle_events(event)
@@ -168,7 +182,7 @@ while return_menu:
                     
 
         # If GAME over is not active, check for goals and update the game state and not pause
-        if not game_over_active and not is_pause:
+        if not show_popup and not game_over_active and not is_pause:
             #check if goal is scored, if so, set game_over_active to True and create a GameOverScreen instance
             goal_side = game_field.check_goal(game_ball)
 
@@ -228,6 +242,8 @@ while return_menu:
         #draw hud button on the right corner when is_pause is triggered
         hud.draw(is_paused=is_pause)
         #if game over is active, draw the game over screen on top of the game
+        if show_popup:
+            popup.draw()
         if game_over_active and game_over_ui:
             game_over_ui.draw()
             
