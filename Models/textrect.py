@@ -8,7 +8,11 @@ from Shared.settings import HORIZONTAL_ALIGNMENT as HORIZONTAL
 from Shared.settings import VERTICAL_ALIGNMENT as VERTICAL
 
 class TextRect(pygame.Rect):
-    """Expands pygame.Rect for the presentation and styling of text"""
+    """
+    Expands pygame.Rect for the presentation and styling of text
+
+    Use instead of pygame.Rect where text is to be displayed
+    """
     def __init__(
             self, 
             left:int, 
@@ -24,26 +28,27 @@ class TextRect(pygame.Rect):
             wrap_text:bool = False,
             fit_width: bool = False,
             fit_height: bool = False,
-            padding:tuple[int, int, int, int]=(0,0,0,0)):
+            padding:tuple[int, int, int, int]=(0,0,0,0)
+            ) -> None:
         
         """
-        Create a TextRect at (left, top) coordinates
+        Initialize a TextRect at (left, top) coordinates
 
         Args:
-            left: x-coordinate of rect left edge
-            top: y-coorindate of rect top edge
-            width: rect width in pixels
-            height: rect height in pixels
-            text: the text to display
-            text_color: color to display text in
-            bg_color: color for the background rect
-            font: the font to use for the text
-            vertical_alignment: text allignment in the rect
-            horizontal_alignment: text allignment in the rect
-            wrap_text: boolean to determine if the text should wrap to fith the width, default false
-            fit_width: boolean to determine if the width of the rect should be resized to fit the text, default false,
-            fit_height: boolean to determine if the height of the rect should be resized to fit the text, default false
-            padding: the minimum distance allowed between text and edge, default (top=0, right=0, bottom=0, left=0)
+            left(int): x-coordinate of rect left edge
+            top(int): y-coorindate of rect top edge
+            width(int): rect width in pixels
+            height(int): rect height in pixels
+            text(str): the text to display
+            text_color(pygame.Color): color to display text in
+            bg_color(pygame.Color): color for the background rect
+            font(pygame.Font): the font to use for the text
+            vertical_alignment(str): text allignment in the rect
+            horizontal_alignment(str): text allignment in the rect
+            wrap_text(bool): boolean to determine if the text should wrap to fith the width, default false
+            fit_width(bool): boolean to determine if the width of the rect should be resized to fit the text, default false,
+            fit_height(bool): boolean to determine if the height of the rect should be resized to fit the text, default false
+            padding(tuple[int, int, int, int]): the minimum distance allowed between text and edge, default (top=0, right=0, bottom=0, left=0)
         """
         super().__init__(left, top, width, height)
         self.text = text
@@ -330,7 +335,7 @@ class TextRect(pygame.Rect):
         Positioning of the text inside the rect
         
         Args:
-            text_surface: the surface to draw the text on
+            text_surface(pygame.Surface): the surface to draw the text on
         """
 
         area = self.text_area
@@ -362,6 +367,9 @@ class TextRect(pygame.Rect):
         Draw the background, then the text inside it
         
         Checks the class booleans for wrapping and resizing
+
+        Args:
+            surface(pygame.Surface): the surface to draw the textrect on
         """
         text_lines = self._setup_text_lines()
 
@@ -392,7 +400,11 @@ class TextRect(pygame.Rect):
         horizontal: str | None = None,
         vertical: str | None = None,
     ) -> None:
-        
+        """
+        DO NOT USE
+
+        Incorrect workaround implementation of class
+        """
         TextRect(
             left=rect.left,
             top=rect.top,
@@ -414,6 +426,11 @@ class TextRect(pygame.Rect):
         text_color: pygame.Color | tuple,
         bg_color: pygame.Color | tuple = (0, 0, 0, 0),
     ) -> None:
+        """
+        DO NOT USE
+
+        Incorrect workaround implementation of class
+        """        
         w, h = font.size(text)
         rect = pygame.Rect(center[0] - w // 2, center[1] - h // 2, w, h)
         TextRect.draw_text_in(surface, rect, text, font, text_color, bg_color)

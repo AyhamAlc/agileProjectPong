@@ -3,22 +3,25 @@
 # the ball bounces off (top, bottom, and the far side).
 import pygame
 from Shared.settings import FIELD_HORIZONTAL_WALL_COLOR, FIELD_VERTICAL_WALL_COLOR,FIELD_SINGLE_PLAYER_RIGHT_WALL_COLOR, FIELD_DIVIDER_COLOR, FIELD_SINGLE_PLAYER_RIGHT_WALL_THICKNESS
+from Models.ball import ball
 
 class GameField:
-    """Represent the playing field, its boundaries and goal detection."""
+    """
+    Represent the playing field, its boundaries and goal detection.
+    """
     
-    def __init__(self, x, y, width, height, wall_thickness = 20, is_single_player=False):
+    def __init__(self, x: int, y: int, width: int, height:int, wall_thickness:int = 20, is_single_player:bool = False) -> None:
         """
-        Initialize the playing field.
+        Initialize the playing field
 
         Args:
-             x (int): Horizontal position of the field.
-             y (int): Vertical position of the field.
-             width (int): Width of the playing field.
-             height (int): Height of the playing field.
-             wall_thickness (int): Thickness of the field boundaries.
+             x(int): Horizontal position of the field.
+             y(int): Vertical position of the field.
+             width(int): Width of the playing field.
+             height(int): Height of the playing field.
+             wall_thickness(int): Thickness of the field boundaries, default = 20
+             is_single_player(bool): default = False
         """
-        
         self.x = x
         self.y = y
         self.width = width
@@ -28,21 +31,13 @@ class GameField:
         self.inner_rect = self.rect.inflate(-wall_thickness, -wall_thickness)
         self.is_single_player = is_single_player
 
-    def draw(self, surface):
+    def draw(self, surface: pygame.Surface) -> None:
         """
-        Draw the playing field boundaries and the middle divider.
-
-        The top and bottom boundaries share one color, while the left
-        and right boundaries share another color. The middle divider
-        is drawn as evenly distributed dashes with equal lengths and gaps.
+        Draw self on a Pygame surface.
 
         Args:
-             surface (pygame.Surface): The surface on which the playing field and its boundaries are drawn.
-
-        Returns:
-                None
-        """
-        
+            surface(pygame.Surface): The surface on which to draw the game field.
+        """        
         #Left and Right boundaries
         pygame.draw.line(surface, FIELD_VERTICAL_WALL_COLOR, (self.rect.left, self.rect.top), (self.rect.left, self.rect.bottom), self.wall_thickness)
         #Right boundary
@@ -75,9 +70,16 @@ class GameField:
             pygame.draw.line(surface, FIELD_DIVIDER_COLOR, (x, y_start), (x, y_end), 2)
 
     
-    def check_goal(self, ball):
+    def check_goal(self, ball: ball) -> str | None:        
+        """
+        Checks for goal side
         
-        """Return "left" or "right" if the ball crossed that border, else None."""
+        Args:
+            ball(ball): the game ball of current game
+        
+        Returns:
+            Goal side (str | None): "left", "right", or None
+        """
         if ball.x - ball.radius <= self.rect.left:
             return "left"
         

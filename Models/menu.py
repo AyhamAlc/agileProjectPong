@@ -15,8 +15,28 @@ hover_color = Shared.settings.COLORS['mint_hover']
 
 class Button:
     """A clickable rectangle with a text label."""
+    def __init__(
+            self, 
+            text:str, 
+            center:int, 
+            font:pygame.font.Font, 
+            width:int=300,
+            height:int=70, 
+            color:pygame.Color=button_bg,
+            hover_color:pygame.Color=hover_color
+            ) -> None:
+        """
+        Initialize a button
 
-    def __init__(self, text, center, font, width=300, height=70, color=button_bg, hover_color=hover_color):
+        Args:
+            text(str): button label
+            center(int): central point of button
+            font(pygame.font.Font): text font
+            width(int): width of button, default = 300
+            height(int): height of button, default = 70
+            color(pygame.Color): button color
+            hover_color(pygame.Color): button color on hover
+        """
         self.text = text
         self.font = font
         self.color = color
@@ -24,7 +44,13 @@ class Button:
         self.rect = pygame.Rect(0, 0, width, height)
         self.rect.center = center
 
-    def draw(self, surface):
+    def draw(self, surface:pygame.Surface) -> None:
+        """
+        Draw self on given surface
+
+        Args:
+            surface(pygame.Surface): The surface to draw on
+        """
         mouse_pos = pygame.mouse.get_pos()
         color = self.hover_color if self.rect.collidepoint(mouse_pos) else self.color
         pygame.draw.rect(surface, color, self.rect, border_radius=10)
@@ -38,16 +64,24 @@ class Button:
             (0, 0, 0, 0)  # Transparent background for the text (to keep the rounded corners of the button visible)
         )
 
-    def is_clicked(self, mouse_pos):
+    def is_clicked(self, mouse_pos:tuple[int, int]) -> bool:
         return self.rect.collidepoint(mouse_pos)
 
 class Menu:
     """
-    This is the Start Menu for our game of Pong
-
+    Start menu of Pong game
     """
-    def __init__(self, x, y, width, height, bg_color):
-        # position and size
+    def __init__(self, x:int, y:int, width:int, height:int, bg_color:pygame.Color) -> None:
+        """
+        Initialize the start menu
+
+        Args:
+            x: horizontal position
+            y: vertical position
+            width: menu width
+            height: menu height
+            bg_color: menu background color
+        """
         self.x = x
         self.y = y
         self.width = width
@@ -68,7 +102,13 @@ class Menu:
             self.buttons.append(Button(option, center, self.button_font))
         self.corner_button = Button("Settings", (self.width - 90, 40), self.settings_font, width=150, height=50)
 
-    def draw(self, surface):
+    def draw(self, surface:pygame.Surface) -> None:
+        """
+        Draw self on given surface
+
+        Args:
+            surface(pygame.Surface): the surface to draw on
+        """
         # clear the window
         surface.fill(self.bg_color)
 
@@ -91,7 +131,16 @@ class Menu:
         self.corner_button.draw(surface)
 
 
-    def run(self, surface):
+    def run(self, surface:pygame.Surface) -> str:
+        """
+        Run menu untill an option is selected
+
+        Args:
+            surface(pygame.Surface): the surface to draw on
+        
+        Returns:
+            option(str): Selected option
+        """
         while True:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
@@ -106,8 +155,16 @@ class Menu:
             self.draw(surface)
             pygame.display.flip()
 
-    def run_instructions(self, screen, bg_color):
+    def run_instructions(self, screen:pygame.Surface, bg_color:pygame.Color) -> str:
+        """
+        Display instructions screen untill user returns to "menu"
 
+        Args:
+            screen(pygame.Surface): the surface to draw on
+
+        Returns:
+            option(str): "menu"
+        """
         view = InstructionsScreen(screen)
         clock = pygame.time.Clock()
 
@@ -128,7 +185,17 @@ class Menu:
             clock.tick(60)
 
 class SelectModeScreen:
-    def __init__(self,screen,bg_color, ):
+    """
+    Game mode selector
+    """
+    def __init__(self,screen:pygame.Surface, bg_color: pygame.Color) -> None:
+        """
+        Initialize the game mode selector menu
+
+        Args:
+            screen(pygame.Surface): the surface to draw on
+            bg_color(pygame.Color): the background color
+        """
         self.screen = screen
         self.bg_color = bg_color
         
@@ -144,7 +211,16 @@ class SelectModeScreen:
              center = (screen.get_width() // 2, 300 + i * 100)
              self.buttons.append(Button(option, center, self.button_font))
 
-    def run(self,screen):
+    def run(self,screen:pygame.Surface) -> str:
+         """
+         Display the mode-selector menu untill a mode is selected
+
+         Args:
+            screen(pygame.Surface): the surface to draw on
+        
+        Returns:
+            mode(str): The selected mode, "single", "two", or "back"
+         """
          clock = pygame.time.Clock()
          title = self.title_font.render("Select mode", True, "white")
          title_rect = title.get_rect(center=(screen.get_width() // 2, 150))
@@ -167,8 +243,17 @@ class SelectModeScreen:
              clock.tick(60)
 
 class SettingsScreen:
-    
-    def __init__(self, screen, bg_color):
+    """
+    Game settings menu
+    """
+    def __init__(self, screen:pygame.Surface, bg_color:pygame.Color) -> None:
+        """
+        Initialize the game settings screen
+
+        Args:
+            screen(pygame.Surface): the surface to draw on
+            bg_color(pygame.Color): thr background color of the menu
+        """
         self.screen = screen
         self.bg_color = bg_color
         self.title_font = pygame.font.Font(None, 80)
@@ -181,13 +266,29 @@ class SettingsScreen:
             center = (cx - 40, 270 + i * 95)
             self.buttons.append(Button(option, center, self.button_font))
 
-    def draw_swatch(self, button, color):
+    def draw_swatch(self, button:Button, color:pygame.Color) -> None:
+        """
+        Draw a color swatch besides given button
+
+        Args:
+            button(Button): the button used to position the swatch
+            color(pygame.Color): swatch color
+        """
         swatch = pygame.Rect(button.rect.right + 20, 0, 50, 50)
         swatch.centery = button.rect.centery
         pygame.draw.rect(self.screen, color, swatch, border_radius=8)
         pygame.draw.rect(self.screen, "white", swatch, width=2, border_radius=8)
 
-    def run(self, screen):
+    def run(self, screen:pygame.Surface) -> str:
+        """
+        Display settings screen untill uer returns to the menu
+
+        Args:
+            screen(pygame.Surface): the surface to draw on
+        
+        Returns:
+            optuin(str): "menu"
+        """
         clock = pygame.time.Clock()
         title_str = "Settings"
         title_rect = self.title_font.render(title_str, True, "white").get_rect(

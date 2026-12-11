@@ -1,12 +1,22 @@
 import pygame
 from Shared.settings import FIELD_SINGLE_PLAYER_RIGHT_WALL_THICKNESS
+from Models.ball import ball
+from Models.paddle import Paddle
+from Models.field import GameField
 
 class Collision:
-
-    def collision_detection(ball, paddles):
+    """
+    Collission detection between game objects
+    """
+    def collision_detection(ball: ball, paddles:dict[str, Paddle]) -> None:
         """
-        Check for collision between the ball and the paddle.
-        If a collision is detected, reverse the ball's direction.
+        Check for collision between given ball and given paddle.
+        
+        On collission: ball bounce.
+
+        Args:
+            ball(ball): the game ball of current game
+            paddles(dict[str, Paddle]): the game paddle(s) of current game
         """
         ball_rect = pygame.Rect(
             ball.x - ball.radius,
@@ -34,10 +44,14 @@ class Collision:
                     new_dir = new_dir % 360
                     ball.direction = max(105, min(255, new_dir))                    
 
-    def wall_collision_detection(ball, field):
+    def wall_collision_detection(ball: ball, field: GameField) -> None:
         """
-        Check for collision between the ball and the top/bottom walls of the field.
-        If a collision is detected, reverse the ball's vertical direction.
+        Check for collision between the ball and the top and bottom walls
+        
+        On collission: ball bounce.
+        Args:
+            ball(ball): the game ball of current game
+            field(GameField): the game field of current game
         """
         if ball.y - ball.radius <= field.inner_rect.top or ball.y + ball.radius >= field.inner_rect.bottom:
             ball.direction = (360 - ball.direction) % 360  # Reverse the ball's vertical direction
@@ -45,7 +59,9 @@ class Collision:
 
     def third_wall_collision_detection(ball, field):
       """
-        Make the ball bounce off the right boundary in single-player mode.
+        Check for collision between the ball and the third wall of single player
+        
+        On collision: ball bounce.
         The left boundary remains a goal boundary.
       """
 
