@@ -44,7 +44,7 @@ class InstructionsScreen(ModalCard):
 
         self.single_player_lines = [
 
-            "Controls: Use the 'W' 'A' 'S' 'D' keys to move your paddle.",
+            "Controls: Use the 'W' and 'S' keys to move your paddle.",
             "Objective: Keep the ball in play against the far wall.",
             "Game Over: The game ends as soon as a goal is scored.",
             "Scoring: Your total survival time is calculated at the end.",
@@ -52,7 +52,7 @@ class InstructionsScreen(ModalCard):
 
         self.two_player_lines = [
 
-            "Controls: Left paddle uses 'W' 'A' 'S' 'D'; right paddle uses 'Up' 'Down' 'Left' 'Right' keys.",
+            "Controls: Left paddle uses 'W' and 'S'; right paddle uses 'Up' and 'Down' keys.",
             "Serving: After a goal, the ball oscillates along the serving paddle.",
             "Throwing: Press 'SPACE' to throw the ball at an angle based on its position.",
             "Game Over: The first player to reach 8 goals wins the match.",

@@ -13,7 +13,7 @@ from Shared.settings import WIDTH, HEIGHT, FPS, BG_COLOR, PADDLE_SIZES, PADDLE_S
 from Models.game import LiveScoreBoard , speed_modifier, InputBox, run_name_screen
 from Models.game_over import GameOverScreen
 from Models.score_storage import ScoreStorage   
-from Views.high_score import TwoPlayerLeaderboard, HighScoreModeSelection
+from Views.high_score import TwoPlayerLeaderboard, HighScoreModeSelection, SinglePlayerHighScore
 from Views.hud import HUD
 print(GameField.__module__)
 print(GameField.__init__)
@@ -84,7 +84,7 @@ while return_menu:
         elif action == "single_player":
 
             # Temporary until the Single Player leaderboard is connected
-            print("Single Player leaderboard selected")
+            SinglePlayerHighScore(screen).run(screen)
        
         continue
     elif choice == "play":
