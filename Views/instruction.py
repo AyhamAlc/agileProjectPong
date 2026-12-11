@@ -12,6 +12,7 @@ import pygame
 from Shared.settings import COLORS
 from Views.card import ModalCard
 from Models.textrect import TextRect
+from Shared.translations import t, get_font
 
 
 class InstructionsScreen(ModalCard):
@@ -31,33 +32,30 @@ class InstructionsScreen(ModalCard):
         super().__init__(screen, width = 820, height = 580)
         self.screen = screen
         self.mode = mode
-        self.font_badge = pygame.font.SysFont(None, 20, bold=True)
-        self.font_title = pygame.font.SysFont(None, 40, bold=True)
-        self.font_sub = pygame.font.SysFont(None, 22)
-        self.font_section = pygame.font.SysFont(None, 26, bold=True)
-        self.font_body = pygame.font.SysFont(None, 22)
-        self.font_button = pygame.font.SysFont(None, 24, bold=True)
+        self.font_badge = get_font(20, bold=True)
+        self.font_title = get_font(40, bold=True)
+        self.font_sub = get_font(22)
+        self.font_section = get_font(26, bold=True)
+        self.font_body = get_font(22)
+        self.font_button = get_font(24, bold=True)
 
         self.button_return = pygame.Rect(
             self.card_rect.centerx - 210, self.card_rect.bottom - 66, 420, 46
         )
 
         self.single_player_lines = [
-
-            "Controls: Use the 'W' and 'S' keys to move your paddle.",
-            "Objective: Keep the ball in play against the far wall.",
-            "Game Over: The game ends as soon as a goal is scored.",
-            "Scoring: Your total survival time is calculated at the end.",
+            t("sp_controls"),
+            t("sp_objective"),
+            t("sp_game_over"),
+            t("sp_scoring"),
         ]
 
         self.two_player_lines = [
-
-            "Controls: Left paddle uses 'W' and 'S'; right paddle uses 'Up' and 'Down' keys.",
-            "Serving: After a goal, the ball oscillates along the serving paddle.",
-            "Throwing: Press 'SPACE' to throw the ball at an angle based on its position.",
-            "Game Over: The first player to reach 8 goals wins the match.",
+            t("tp_controls"),
+            t("tp_serving"),
+            t("tp_throwing"),
+            t("tp_game_over"),
         ]
-
    
     def draw(self):
 
@@ -70,7 +68,7 @@ class InstructionsScreen(ModalCard):
         badge_rect.center = (self.card_rect.centerx, self.card_rect.top + 32)
         pygame.draw.rect(self.screen, COLORS["mint"], badge_rect, width=1, border_radius=13)
         TextRect.draw_text_in(
-            self.screen, badge_rect, "How to Play", self.font_badge, COLORS["mint"], COLORS["card_bg"]
+            self.screen, badge_rect, t("how_to_play"), self.font_badge, COLORS["mint"], COLORS["card_bg"]
         )
 
         """
@@ -79,14 +77,14 @@ class InstructionsScreen(ModalCard):
         TextRect.draw_centered_text(
             self.screen,
             (self.card_rect.centerx, self.card_rect.top + 75),
-            "Instructions",
+            t("instructions"),
             self.font_title,
             COLORS["text_light"],
         )
         TextRect.draw_centered_text(
             self.screen,
             (self.card_rect.centerx, self.card_rect.top + 105),
-            "Controls and rules for each game mode",
+            t("instructions_sub"),
             self.font_sub,
             COLORS["text_muted"],
         )
@@ -109,7 +107,7 @@ class InstructionsScreen(ModalCard):
             TextRect.draw_text_in(
                 self.screen,
                 header_sp,
-                "Single Player Mode",
+                t("single_player_section"),
                 self.font_section,
                 COLORS["blueviolet"],
                 (0, 0, 0, 0),
@@ -155,7 +153,7 @@ class InstructionsScreen(ModalCard):
             TextRect.draw_text_in(
                 self.screen,
                 header_tp,
-                "Two Player Mode",
+                t("two_player_section"),
                 self.font_section,
                 COLORS["blueviolet"],
                 (0, 0, 0, 0),

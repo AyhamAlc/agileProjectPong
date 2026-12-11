@@ -2,9 +2,26 @@ import pygame
 from Models.textrect import TextRect
 import Shared.settings
 from Views.instruction import InstructionsScreen
+from Shared.translations import t, get_font, next_language, get_language, LANGUAGES
+
 
 button_bg = Shared.settings.COLORS["mint"]
 hover_color = Shared.settings.COLORS['mint_hover']
+
+menu_key = {
+    "Play": "play",
+    "High Scores": "high_scores",
+    "Tutorial": "tutorial",
+    "Quit": "quit",
+    "Settings": "settings",
+    "1 player": "one_player",
+    "2 players": "two_player",
+    "Back": "back",
+    "Ball color": "ball_color",
+    "Paddle color": "paddle_color",
+    "Table color": "table_color",
+    "Language": "language",
+}
 
 # here is my list of menu_options = ["Start","Options", "Quit"] # for now
 # I need to draw my menu text box woth title "Pong Game" and a button for each menu option stacked 
@@ -23,11 +40,11 @@ class Button:
             width:int=300,
             height:int=70, 
             color:pygame.Color=button_bg,
-            hover_color:pygame.Color=hover_color
+            hover_color:pygame.Color=hover_color,
+            font_size:int=50
             ) -> None:
         """
         Initialize a button
-
         Args:
             text(str): button label
             center(int): central point of button
@@ -36,6 +53,7 @@ class Button:
             height(int): height of button, default = 70
             color(pygame.Color): button color
             hover_color(pygame.Color): button color on hover
+            font_size(int): text size, default = 50
         """
         self.text = text
         self.font = font
@@ -43,6 +61,7 @@ class Button:
         self.hover_color = hover_color
         self.rect = pygame.Rect(0, 0, width, height)
         self.rect.center = center
+        self.font_size = font_size
 
     def draw(self, surface:pygame.Surface) -> None:
         """
@@ -55,11 +74,12 @@ class Button:
         color = self.hover_color if self.rect.collidepoint(mouse_pos) else self.color
         pygame.draw.rect(surface, color, self.rect, border_radius=10)
         pygame.draw.rect(surface, color, self.rect, border_radius=30)
+        label = t(menu_key[self.text]) if self.text in menu_key else self.text
         TextRect.draw_text_in(
             surface,
             self.rect,
-            self.text,
-            self.font,
+            label,
+            get_font(self.font_size),
             "black",
             (0, 0, 0, 0)  # Transparent background for the text (to keep the rounded corners of the button visible)
         )
@@ -100,7 +120,7 @@ class Menu:
         for i, option in enumerate(self.options):
             center = (width // 2, 270 + i * 95)
             self.buttons.append(Button(option, center, self.button_font))
-        self.corner_button = Button("Settings", (self.width - 90, 40), self.settings_font, width=150, height=50)
+        self.corner_button = Button("Settings", (self.width - 90, 40), self.settings_font, width=150, height=50, font_size=30)
 
     def draw(self, surface:pygame.Surface) -> None:
         """
@@ -113,15 +133,15 @@ class Menu:
         surface.fill(self.bg_color)
 
         # write the title
-        title_str = "Pong Game"
-        title_rect = self.title_font.render(title_str, True, "white").get_rect(
+        title_str = t("game_title")
+        title_rect = get_font(80).render(title_str, True, "white").get_rect(
             center=(self.width // 2, 140)
         )
         TextRect.draw_text_in(
             surface,
             title_rect,
             title_str,
-            self.title_font,
+            get_font(80),
             "white",
             self.bg_color,
         )
@@ -222,7 +242,7 @@ class SelectModeScreen:
             mode(str): The selected mode, "single", "two", or "back"
          """
          clock = pygame.time.Clock()
-         title = self.title_font.render("Select mode", True, "white")
+         title = get_font(80).render(t("select_mode"), True, "white")  # was self.title_font
          title_rect = title.get_rect(center=(screen.get_width() // 2, 150))
 
          while True:
@@ -256,14 +276,13 @@ class SettingsScreen:
         """
         self.screen = screen
         self.bg_color = bg_color
-        self.title_font = pygame.font.Font(None, 80)
         self.button_font = pygame.font.Font(None, 50)
 
         cx = screen.get_width() // 2
-        self.options = ["Ball color", "Paddle color", "Table color", "Back"]
+        self.options = ["Ball color", "Paddle color", "Table color", "Language", "Back"]
         self.buttons = []
         for i, option in enumerate(self.options):
-            center = (cx - 40, 270 + i * 95)
+            center = (cx - 40, 250 + i * 85)
             self.buttons.append(Button(option, center, self.button_font))
 
     def draw_swatch(self, button:Button, color:pygame.Color) -> None:
@@ -279,6 +298,16 @@ class SettingsScreen:
         pygame.draw.rect(self.screen, color, swatch, border_radius=8)
         pygame.draw.rect(self.screen, "white", swatch, width=2, border_radius=8)
 
+    def draw_language_name(self, button:Button) -> None:
+        """
+        Draw the current language name beside given button
+
+        Args:
+            button(Button): the button used to position the name
+        """
+        name = get_font(36).render(LANGUAGES[get_language()], True, "white")
+        self.screen.blit(name, name.get_rect(midleft=(button.rect.right + 20, button.rect.centery)))
+
     def run(self, screen:pygame.Surface) -> str:
         """
         Display settings screen untill uer returns to the menu
@@ -288,12 +317,8 @@ class SettingsScreen:
         
         Returns:
             optuin(str): "menu"
-        """
+        """        
         clock = pygame.time.Clock()
-        title_str = "Settings"
-        title_rect = self.title_font.render(title_str, True, "white").get_rect(
-            center=(screen.get_width() // 2, 140)
-        )
         ball = Shared.settings.BALL_COLORS
         paddle = Shared.settings.PADDLE_COLORS
         table = Shared.settings.TABLE_COLORS
@@ -313,16 +338,26 @@ class SettingsScreen:
                     elif self.buttons[2].is_clicked(event.pos):
                         table.append(table.pop(0))
                     elif self.buttons[3].is_clicked(event.pos):
+                        next_language()
+                    elif self.buttons[4].is_clicked(event.pos):
                         return "menu"
 
             self.screen.fill(self.bg_color)
-            TextRect.draw_text_in(
-                self.screen, title_rect, title_str, self.title_font, "white", self.bg_color
+
+            # title is worked out every frame so it changes with the language
+            title_str = t("settings")
+            title_rect = get_font(80).render(title_str, True, "white").get_rect(  # was self.title_font
+                center=(screen.get_width() // 2, 140)
             )
-            for button in (self.buttons[0], self.buttons[1], self.buttons[2], self.buttons[3]):
+            TextRect.draw_text_in(
+                self.screen, title_rect, title_str, get_font(80), "white", self.bg_color  # was self.title_font
+            )
+
+            for button in self.buttons:
                 button.draw(self.screen)
             self.draw_swatch(self.buttons[0], ball[0])
             self.draw_swatch(self.buttons[1], paddle[0])
             self.draw_swatch(self.buttons[2], table[0])
+            self.draw_language_name(self.buttons[3])
             pygame.display.flip()
             clock.tick(60)

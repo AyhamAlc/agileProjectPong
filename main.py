@@ -15,6 +15,7 @@ from Models.game_over import GameOverScreen
 from Models.score_storage import ScoreStorage   
 from Views.high_score import TwoPlayerLeaderboard, HighScoreModeSelection, SinglePlayerHighScore
 from Views.hud import HUD
+from Shared.translations import t
 print(GameField.__module__)
 print(GameField.__init__)
 
@@ -104,13 +105,13 @@ while return_menu:
 
     if not game_field.is_single_player:
         name_boxes = [
-        InputBox(300, 50, 490, 250, font, menu_bg, (255, 255, 255), text="Player 1"),
-        InputBox(300, 50, 490, 330, font, menu_bg, (255, 255, 255), text="Player 2"),
+        InputBox(300, 50, 490, 250, font, menu_bg, (255, 255, 255), text=t("player_1")),
+        InputBox(300, 50, 490, 330, font, menu_bg, (255, 255, 255), text=t("player_2")),
         ]
         #p1_name, p2_name = run_name_screen(screen, clock, name_boxes, game_field.is_single_player)
     else:
         name_boxes = [
-        InputBox(300, 50, 490, 250, font, menu_bg, (255, 255, 255), text="Player 1"),
+        InputBox(300, 50, 490, 250, font, menu_bg, (255, 255, 255), text=t("player_1")),
         ]
 
     p1_name, p2_name = run_name_screen(screen, clock, name_boxes, game_field.is_single_player)

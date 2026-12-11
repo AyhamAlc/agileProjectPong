@@ -9,6 +9,7 @@ import pygame
 from Shared.settings import COLORS
 from Views.card import ModalCard
 from Models.textrect import TextRect
+from Shared.translations import t, get_font
 
 #BUild this file path so that it works on any computer, regardless of the current working directory
 PROJECT_ROOT = Path(__file__).parent.parent
@@ -23,12 +24,12 @@ class TwoPlayerLeaderboard(ModalCard):
         #change the card size wider due to the extra columns for wins, losses, and best streak
         super().__init__(screen, width=720, height=560)
         self.screen = screen
-        self.font_badge = pygame.font.SysFont(None, 20, bold=True)
-        self.font_title = pygame.font.SysFont(None, 40, bold=True)
-        self.font_sub = pygame.font.SysFont(None, 22)
-        self.font_th = pygame.font.SysFont(None, 20, bold=True)
-        self.font_row = pygame.font.SysFont(None, 24)
-        self.font_btn = pygame.font.SysFont(None, 24, bold=True)
+        self.font_badge = get_font(20, bold=True)
+        self.font_title = get_font(40, bold=True)
+        self.font_sub = get_font(22)
+        self.font_th = get_font(20, bold=True)
+        self.font_row = get_font(24)
+        self.font_btn = get_font(24, bold=True)
 
         #return to main menu button
         self.btn_return = pygame.Rect(self.card_rect.centerx - 210, self.card_rect.bottom - 66, 420, 46)
@@ -115,10 +116,10 @@ class TwoPlayerLeaderboard(ModalCard):
         badge_rect.center = (self.card_rect.centerx, self.card_rect.top + 32)
         pygame.draw.rect(self.screen, COLORS["mint"], badge_rect, width=1, border_radius=13)
         
-        TextRect.draw_text_in(self.screen, badge_rect, "Two Player", self.font_badge, COLORS["mint"], COLORS["card_bg"])
+        TextRect.draw_text_in(self.screen, badge_rect, t("two_player_mode"), self.font_badge, COLORS["mint"], COLORS["card_bg"])
 
-        TextRect.draw_centered_text(self.screen, (self.card_rect.centerx, self.card_rect.top + 75), "Leaderboard", self.font_title, COLORS["text_light"])
-        TextRect.draw_centered_text(self.screen, (self.card_rect.centerx, self.card_rect.top + 105), "Beat the best record!", self.font_sub, COLORS["text_muted"])
+        TextRect.draw_centered_text(self.screen, (self.card_rect.centerx, self.card_rect.top + 75), t("leaderboard"), self.font_title, COLORS["text_light"])
+        TextRect.draw_centered_text(self.screen, (self.card_rect.centerx, self.card_rect.top + 105), t("beat_record"), self.font_sub, COLORS["text_muted"])
 
 
         #redraw the table header based on the x position of every column
@@ -132,12 +133,12 @@ class TwoPlayerLeaderboard(ModalCard):
 
         #draw high score rows
         th_y = self.card_rect.top + 150
-        TextRect.draw_centered_text(self.screen, (col_rank, th_y), "Rank", self.font_th, COLORS["text_muted"])
-        TextRect.draw_centered_text(self.screen, (col_player, th_y), "Player", self.font_th, COLORS["text_muted"])
-        TextRect.draw_centered_text(self.screen, (col_wins, th_y), "Wins", self.font_th, COLORS["text_muted"])
-        TextRect.draw_centered_text(self.screen, (col_losses, th_y), "Losses", self.font_th, COLORS["text_muted"])
-        TextRect.draw_centered_text(self.screen, (col_rate, th_y), "Win Rate", self.font_th, COLORS["text_muted"])  
-        TextRect.draw_centered_text(self.screen, (col_streak, th_y), "Best Streak", self.font_th, COLORS["text_muted"])
+        TextRect.draw_centered_text(self.screen, (col_rank, th_y), t("rank"), self.font_th, COLORS["text_muted"])
+        TextRect.draw_centered_text(self.screen, (col_player, th_y), t("player"), self.font_th, COLORS["text_muted"])
+        TextRect.draw_centered_text(self.screen, (col_wins, th_y), t("wins"), self.font_th, COLORS["text_muted"])
+        TextRect.draw_centered_text(self.screen, (col_losses, th_y), t("losses"), self.font_th, COLORS["text_muted"])
+        TextRect.draw_centered_text(self.screen, (col_rate, th_y), t("win_rate"), self.font_th, COLORS["text_muted"])  
+        TextRect.draw_centered_text(self.screen, (col_streak, th_y), t("best_streak"), self.font_th, COLORS["text_muted"])
 
         pygame.draw.line(self.screen, COLORS["text_muted"], (left + 40, th_y + 14), (self.card_rect.right - 30, th_y + 14), 1)
 
@@ -145,7 +146,7 @@ class TwoPlayerLeaderboard(ModalCard):
         y = th_y + 45
         #show no players if there are no scores
         if not self.players:
-            TextRect.draw_centered_text(self.screen, (self.card_rect.centerx, y), "No players yet", self.font_row, COLORS["text_muted"])
+            TextRect.draw_centered_text(self.screen, (self.card_rect.centerx, y), t("no_players"), self.font_row, COLORS["text_muted"])
         else:
             rank = 1
             for score in self.players:
@@ -158,7 +159,7 @@ class TwoPlayerLeaderboard(ModalCard):
                 else:
                     color = COLORS["text_light"]
                 TextRect.draw_centered_text(self.screen, (col_rank, y), str(rank), self.font_row, color)
-                TextRect.draw_centered_text(self.screen, (col_player, y), score.get("name", "Unknown"), self.font_row, COLORS["text_light"])
+                TextRect.draw_centered_text(self.screen, (col_player, y), score.get("name", t("unknown_player")), self.font_row, COLORS["text_light"])
                 TextRect.draw_centered_text(self.screen, (col_wins, y), str(score.get("wins", 0)), self.font_row, COLORS["text_light"])
                 TextRect.draw_centered_text(self.screen, (col_losses, y), str(score.get("losses", 0)), self.font_row, COLORS["text_light"])
                 TextRect.draw_centered_text(self.screen, (col_rate, y), str(score["win_ratio"]) + "%", self.font_row, COLORS["text_light"])
@@ -168,7 +169,7 @@ class TwoPlayerLeaderboard(ModalCard):
 
         #draw return button
         pygame.draw.rect(self.screen, COLORS["mint"], self.btn_return, border_radius=8)
-        TextRect.draw_text_in(self.screen, self.btn_return, "Return to Menu", self.font_btn, COLORS["text_dark"], (0, 0, 0, 0))
+        TextRect.draw_text_in(self.screen, self.btn_return, t("return_to_menu"), self.font_btn, COLORS["text_dark"], (0, 0, 0, 0))
 ##task 127 can open this screen from the main menu and return to the main menu when the return button is clicked.
     def run(self):
         running = True
@@ -230,7 +231,7 @@ class HighScoreModeSelection(ModalCard):
         TextRect.draw_centered_text(
             self.screen,
             (self.card_rect.centerx, self.card_rect.top + 90),
-            "High Scores",
+            t("high_scores"),
             self.font_title,
             COLORS["text_light"]
         )
@@ -238,7 +239,7 @@ class HighScoreModeSelection(ModalCard):
         TextRect.draw_centered_text(
             self.screen,
             (self.card_rect.centerx, self.card_rect.top + 130),
-            "Choose a game mode",
+            t("choose_mode"),
             self.font_sub,
             COLORS["text_muted"]
         )
@@ -251,7 +252,7 @@ class HighScoreModeSelection(ModalCard):
 
         TextRect.draw_text_in(
             self.screen, self.btn_single,
-            "Single Player", self.font_btn,
+            t("single_player_mode"), self.font_btn,
             COLORS["text_dark"], (0, 0, 0, 0)
         )
 
@@ -263,7 +264,7 @@ class HighScoreModeSelection(ModalCard):
 
         TextRect.draw_text_in(
             self.screen, self.btn_two,
-            "Two Player", self.font_btn,
+            t("two_player_mode"), self.font_btn,
             COLORS["text_dark"], (0, 0, 0, 0)
         )
         
@@ -275,7 +276,7 @@ class HighScoreModeSelection(ModalCard):
 
         TextRect.draw_text_in(
             self.screen, self.btn_return,
-            "Return to Menu", self.font_btn,
+            t("return_to_menu"), self.font_btn,
             COLORS["text_light"], (0, 0, 0, 0)
         )
 
@@ -339,7 +340,7 @@ class SinglePlayerHighScore(ModalCard):
             if not isinstance(times, list):
                 continue
             # Filter out non-numeric times
-            valid_times = [t for t in times if isinstance(t, (int, float))]
+            valid_times = [x for x in times if isinstance(t, (int, float))]
             if not valid_times:
                 continue
             best_time = max(valid_times)
@@ -370,10 +371,10 @@ class SinglePlayerHighScore(ModalCard):
         badge_rect.center = (self.card_rect.centerx, self.card_rect.top + 32)
         pygame.draw.rect(surface, COLORS["mint"], badge_rect, width=1, border_radius=13)
 
-        TextRect.draw_text_in(surface, badge_rect, "Single Player", self.font_badge, COLORS["mint"], COLORS["card_bg"])
+        TextRect.draw_text_in(surface, badge_rect, t("single_player_mode"), self.font_badge, COLORS["mint"], COLORS["card_bg"])
 
-        TextRect.draw_centered_text(surface, (self.card_rect.centerx, self.card_rect.top + 75), "Leaderboard", self.font_title, COLORS["text_light"])
-        TextRect.draw_centered_text(surface, (self.card_rect.centerx, self.card_rect.top + 105), "Beat the best record!", self.font_sub, COLORS["text_muted"])
+        TextRect.draw_centered_text(surface, (self.card_rect.centerx, self.card_rect.top + 75), t("leaderboard"), self.font_title, COLORS["text_light"])
+        TextRect.draw_centered_text(surface, (self.card_rect.centerx, self.card_rect.top + 105), t("beat_record"), self.font_sub, COLORS["text_muted"])
 
         # Draw table header
         left = self.card_rect.left
@@ -382,16 +383,16 @@ class SinglePlayerHighScore(ModalCard):
         col_time = left + 380
 
         th_y = self.card_rect.top + 150
-        TextRect.draw_centered_text(surface, (col_rank, th_y), "Rank", self.font_th, COLORS["text_muted"])
-        TextRect.draw_centered_text(surface, (col_player, th_y), "Player", self.font_th, COLORS["text_muted"])
-        TextRect.draw_centered_text(surface, (col_time, th_y), "Best Time", self.font_th, COLORS["text_muted"])
+        TextRect.draw_centered_text(surface, (col_rank, th_y), t("rank"), self.font_th, COLORS["text_muted"])
+        TextRect.draw_centered_text(surface, (col_player, th_y), t("player"), self.font_th, COLORS["text_muted"])
+        TextRect.draw_centered_text(surface, (col_time, th_y), t("best_time"), self.font_th, COLORS["text_muted"])
 
         pygame.draw.line(surface, COLORS["text_muted"], (left + 40, th_y + 14), (self.card_rect.right - 30, th_y + 14), 1)
 
         # Draw rows of high scores
         y = th_y + 45
         if not self.players:
-            TextRect.draw_centered_text(surface, (self.card_rect.centerx, y), "No players yet", self.font_row, COLORS["text_muted"])
+            TextRect.draw_centered_text(surface, (self.card_rect.centerx, y), t("no_players"), self.font_row, COLORS["text_muted"])
         else:
             rank = 1
             for score in self.players:
@@ -404,14 +405,14 @@ class SinglePlayerHighScore(ModalCard):
                 else:
                     color = COLORS["text_light"]
                 TextRect.draw_centered_text(surface, (col_rank, y), str(rank), self.font_row, color)
-                TextRect.draw_centered_text(surface, (col_player, y), score.get("name", "Unknown"), self.font_row, COLORS["text_light"])
+                TextRect.draw_centered_text(surface, (col_player, y), score.get("name", t("unknown_player")), self.font_row, COLORS["text_light"])
                 TextRect.draw_centered_text(surface, (col_time, y), f"{score.get('best_time', 0):.2f} s", self.font_row, COLORS["text_light"])
                 y += 40
                 rank += 1
 
         #draw return button
         pygame.draw.rect(self.screen, COLORS["mint"], self.btn_return, border_radius=8)
-        TextRect.draw_text_in(self.screen, self.btn_return, "Return to Menu", self.font_btn, COLORS["text_dark"], (0, 0, 0, 0))
+        TextRect.draw_text_in(self.screen, self.btn_return, t("return_to_menu"), self.font_btn, COLORS["text_dark"], (0, 0, 0, 0))
 
     def handle_event(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
