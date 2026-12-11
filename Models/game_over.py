@@ -5,8 +5,19 @@ import pygame
 from Models.textrect import TextRect
 
 class GameOverScreen:
+    """
+    The content to render on game over
+    """
+    def __init__(self, screen: pygame.Surface, winner_name: str, is_single_player:bool=False, time_ms:int=None) -> None:
+        """
+        Initialize the game-over screen
 
-    def __init__(self, screen, winner_name, is_single_player=False, time_ms=None):
+        Args:
+            screen(pygame.Surface): surface on which the screen is drawn
+            winner_name(str): default player 1, player 2, or input string
+            is_single_player(bool): default = false
+            time_ms(int): default = None 
+        """
         self.screen = screen
         self.winner_name = winner_name
         self.is_single_player = is_single_player
@@ -38,8 +49,16 @@ class GameOverScreen:
         self.menu_rect = pygame.Rect(btn_x, 480, self.btn_w, self.btn_h)
         self.quit_rect = pygame.Rect(btn_x, 540, self.btn_w, self.btn_h)
 
-#check if the player clicked a button or pressed a key
-    def handle_events(self, event):
+    def handle_events(self, event: pygame.Event) -> str | None:
+        """
+        Get action string based on event
+
+        Args:
+            event(pygame.Event): the event to handle
+        
+        Returns:
+            Action string (str | None): the action string accosiated with the event, or None
+        """
         #MOUNSECLICKS 1 means that left click 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             mouse_pos = pygame.mouse.get_pos()
@@ -60,8 +79,10 @@ class GameOverScreen:
         
         return None
 
-#draw everything in the screen
-    def draw(self):
+    def draw(self) -> None:
+        """
+        Draw the game over screen on self.screen
+        """
         self.screen.blit(self.overlay, (0, 0))
         pygame.draw.rect(self.screen, COLORS["card_bg"], self.card_rect,border_radius=16)
         pygame.draw.rect(self.screen, COLORS["card_border"], self.card_rect, width=2, border_radius=16)

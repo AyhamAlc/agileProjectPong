@@ -1,7 +1,6 @@
 # Single-player mode (#7)
 # Game class: main game loop (handle input, update, draw).
 # Creates the field, ball and paddle and connects them.
-from tkinter import font
 import pygame
 from Shared.settings import BALL_SPEED_INCREMENT,INTERVAL_S, PADDLE_SPEED_INCREMENT, COLORS
 from Models.textrect import TextRect
@@ -10,8 +9,35 @@ window_bg = COLORS['bg_color']
 border_color = COLORS['mint']
 
 class LiveScoreBoard:
+    """
+    Scoreboard of current game.
+    
+    Points on 2 player mode, timer on 1 player mode
+    """
+    def __init__(
+            self, 
+            x:int, 
+            y:int, 
+            left_color:pygame.Color, 
+            right_color:pygame.Color, 
+            font_size:int=72, 
+            single_player:bool=False,
+            left_name:str='Player 1', 
+            right_name:str='Player 2'
+            ) -> None:
+        """
+        Initialize the live scoreboard
 
-    def __init__(self, x, y, left_color, right_color, font_size=72, single_player=False,left_name='Player 1', right_name='Player 2'):
+        Args:
+            x(int): horizontal position of the scoreboard
+            y(int): vertical position of the scoreboard
+            left_color(pygame.Color): Color used for the left score and name.
+            right_color(pygame.Color): Color used for the right score and name.
+            font_size(int): Score and timer font size, default = 72
+            single_player(bool): displays score or timer for 2 or 1 player respectively, defualt=False
+            left_name(str): Name displayed on the left, default "Player 1"
+            right_name(str): Name displayed on the right, default "Player 2"
+        """
         self.left = 0
         self.right = 0
         self.left_name = left_name
@@ -25,12 +51,24 @@ class LiveScoreBoard:
         self.past_ms = 0
         self.single_player = single_player
 
-    def update(self,dt):
+    def update(self, dt:int) -> None:
+        """
+        Update elapsed time in single player mode
+
+        Args:
+            dt(int): elapsed time to add, in milliseconds
+        """
         if self.single_player == True:
             self.past_ms += dt
         
 
-    def add_point (self, goal_side):
+    def add_point (self, goal_side:str) -> None:
+        """
+        Award point to the side that scored
+
+        Args:
+            goal_side(str): the side on which goal was scored - the oposite side is the side that scored ("left" or "right")
+        """
         if self.single_player == True:
             return
         if goal_side == "left":
@@ -38,40 +76,73 @@ class LiveScoreBoard:
         elif goal_side == "right":
             self.left += 1
 
-    def reset(self):
+    def reset(self) -> None:
+        """
+        Reset scoreboard for new game.
+        """
         self.left = 0
         self.right = 0
         self.past_ms = 0
 
 
-    def draw_score(self,screen):
+    def draw_score(self,screen:pygame.Surface) -> None:
+        """
+        Draw score per player on given pygame.Surface
+
+        Args:
+            screen(pygame.Surface): The surface on which to draw the the score.
+        """
         TextRect.draw_centered_text(screen, (self.x - 100, self.y), str(self.left), self.font, self.left_color)
         TextRect.draw_centered_text(screen, (self.x + 100, self.y), str(self.right), self.font, self.right_color)
         TextRect.draw_centered_text(screen, (self.x - 100, self.y + 45), self.left_name, self.name_font, self.left_color)
         TextRect.draw_centered_text(screen, (self.x + 100, self.y + 45), self.right_name, self.name_font, self.right_color)
 
-    def draw_time(self,screen):
+    def draw_time(self,screen: pygame.Surface) -> None:
+        """
+        Draw elapsed time on given pygame.Surface
+        
+        Args:
+            screen(pygame.Surface): The surface on which to draw the timer
+        """
         seconds = self.past_ms // 1000
         time_str = (f"{seconds // 60:02}:{seconds % 60:02}")
         TextRect.draw_centered_text(screen, (self.x, self.y), time_str, self.font, self.left_color)
 
 
-    def draw(self,screen):
+    def draw(self,screen:pygame.Surface) -> None:
+        """
+        Draw self on a Pygame surface
+
+        Draws score on 2 player mode, or timer on 1 player mode
+
+        Args:
+            surface(pygame.Surface): The surface on which to draw self.
+        """   
         if self.single_player:
             self.draw_time(screen)
         else:
             self.draw_score(screen)
 
 class speed_modifier:
-    """Class to manage speed increments for the ball and paddle over time.
-    Attributes:
-        past_ms (int): Accumulated time in milliseconds since the last speed increment.
     """
-    def __init__(self):
+    Manage speed increments for the ball and paddle over time.
+    Attributes:
+        past_ms(int): Accumulated time in milliseconds since the last speed increment, initial = 0
+    """
+    def __init__(self) -> None:
+        """Initialize the speed modifier with default value"""
         self.past_ms = 0
 
-    # Increment the ball's speed based on elapsed time, up to the maximum speed.
-    def ball_speed_increment_with_time_intervals(self, dt):
+    def ball_speed_increment_with_time_intervals(self, dt: int) -> int:
+        """
+        Calculate the ball's speed based on elapsed time.
+
+        Args:
+            dt(int): Elapsed time to add, in milliseconds
+        
+        Returns:
+            increment(int): the configured ball speed increment, or 0
+        """
         self.past_ms += dt
 
         if self.past_ms >= INTERVAL_S * 1000:
@@ -80,8 +151,16 @@ class speed_modifier:
 
         return 0
     
-    # Increment the paddle's speed based on elapsed time, up to the maximum speed.
-    def paddle_speed_increment_with_time_intervals(self, dt):
+    def paddle_speed_increment_with_time_intervals(self, dt:int) -> int:
+        """
+        Calculate the paddle's speed based on elapsed time.
+        
+        Args:
+            dt(int): elapsed time to add, in milliseconds
+        
+        Returns:
+            increment(int): the configured paddle speed increment, or 0
+        """
         self.past_ms += dt
 
         if self.past_ms >= INTERVAL_S * 1000:
@@ -91,8 +170,34 @@ class speed_modifier:
         return 0
 
 class InputBox:
-    def __init__(self, width, height, left, top, font, bg_color, txt_color,
-                 text="", max_length=12):
+    "Text area that takes user input"
+    def __init__(
+            self, 
+            width:int, 
+            height:int, 
+            left:int, 
+            top:int, 
+            font:pygame.font.Font, 
+            bg_color:pygame.Color, 
+            txt_color:pygame.Color,
+            text:str="", 
+            max_length:int=12
+            ) -> None:
+        """
+        Initialize input box
+
+        Args::
+            width(int): Width of the box.
+            height(int): Height of the box.
+            left(int): Left position of the box.
+            top(int): Top position of the box.
+            font(pygame.font.Font): Font used to display the text.
+            bg_color(pygame.Color): Background color.
+            txt_color(pygame.Color): Text color.
+            text(str): Initial text, default ""
+            max_length(int): Maximum number of characters allowed, default 12
+
+        """
         self.rect = pygame.Rect(left, top, width, height)
         self.font = font
         self.bg_color = bg_color
@@ -101,7 +206,13 @@ class InputBox:
         self.max_length = max_length
         self.active = False
 
-    def handle_event(self, event):
+    def handle_event(self, event:pygame.Event) -> None:
+        """
+        Update input box based on event
+
+        Args:
+            event(pygame.Event): the event to handle
+        """
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             self.active = self.rect.collidepoint(event.pos)
         elif event.type == pygame.KEYDOWN and self.active:
@@ -112,17 +223,29 @@ class InputBox:
             elif len(self.text) < self.max_length and event.unicode.isprintable():
                 self.text += event.unicode
 
-    def draw(self, surface): 
+    def draw(self, surface:pygame.Surface) -> None: 
         """Draw the input box on the given surface.
         Args:
-            surface: The Pygame surface to draw the input box on.
+            surface(pygame.surface): The Pygame surface to draw the input box on.
         """
         pygame.draw.rect(surface, self.bg_color, self.rect)
         border = border_color if self.active else (120, 120, 120)
         pygame.draw.rect(surface, border, self.rect, 2, border_radius=10)
         TextRect.draw_text_in(surface, self.rect, self.text, self.font, self.txt_color, (0, 0, 0, 0))
         
-def run_name_screen(screen, clock, boxes, is_single_player=False):
+def run_name_screen(screen:pygame.Surface, clock: pygame.time.Clock, boxes:list[InputBox], is_single_player:bool=False) -> tuple[str, str]:
+    """
+    Show the name-entry screen for input, return player name(s)
+
+    Args:
+        screen: The surface to draw on.
+        clock: The clock of current game
+        boxes: The input boxes for the player names.
+        is_single_player: determines if 1 or 2 input boxes should render, default = False
+
+    Returns:
+        player_names(tuple[str, str]): The two player-name strings; the second is empty in single-player mode.
+    """
     title_font = pygame.font.Font(None, 48)
     title = title_font.render("Enter player names", True, (255, 255, 255))
     while True:
