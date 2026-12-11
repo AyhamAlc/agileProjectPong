@@ -4,6 +4,7 @@
 import pygame
 from Shared.settings import BALL_SPEED_INCREMENT,INTERVAL_S, PADDLE_SPEED_INCREMENT, COLORS
 from Models.textrect import TextRect
+from Shared.translations import t, get_font
 
 window_bg = COLORS['bg_color']
 border_color = COLORS['mint']
@@ -22,8 +23,8 @@ class LiveScoreBoard:
             right_color:pygame.Color, 
             font_size:int=72, 
             single_player:bool=False,
-            left_name:str='Player 1', 
-            right_name:str='Player 2'
+            left_name:str|None=None, 
+            right_name:str|None=None
             ) -> None:
         """
         Initialize the live scoreboard
@@ -35,13 +36,14 @@ class LiveScoreBoard:
             right_color(pygame.Color): Color used for the right score and name.
             font_size(int): Score and timer font size, default = 72
             single_player(bool): displays score or timer for 2 or 1 player respectively, defualt=False
-            left_name(str): Name displayed on the left, default "Player 1"
-            right_name(str): Name displayed on the right, default "Player 2"
+            left_name(str): Name displayed on the left, default t("player_1")
+            right_name(str): Name displayed on the right, default t("player_2")
         """
+
         self.left = 0
         self.right = 0
-        self.left_name = left_name
-        self.right_name = right_name
+        self.left_name = left_name or t("player_1")
+        self.right_name = right_name or t("player_2")
         self.x = x
         self.y = y
         self.left_color = left_color
@@ -94,8 +96,8 @@ class LiveScoreBoard:
         """
         TextRect.draw_centered_text(screen, (self.x - 100, self.y), str(self.left), self.font, self.left_color)
         TextRect.draw_centered_text(screen, (self.x + 100, self.y), str(self.right), self.font, self.right_color)
-        TextRect.draw_centered_text(screen, (self.x - 100, self.y + 45), self.left_name, self.name_font, self.left_color)
-        TextRect.draw_centered_text(screen, (self.x + 100, self.y + 45), self.right_name, self.name_font, self.right_color)
+        TextRect.draw_centered_text(screen, (self.x - 100, self.y + 45), self.left_name, get_font(32), self.left_color)
+        TextRect.draw_centered_text(screen, (self.x + 100, self.y + 45), self.right_name, get_font(32), self.right_color)
 
     def draw_time(self,screen: pygame.Surface) -> None:
         """
@@ -231,7 +233,7 @@ class InputBox:
         pygame.draw.rect(surface, self.bg_color, self.rect)
         border = border_color if self.active else (120, 120, 120)
         pygame.draw.rect(surface, border, self.rect, 2, border_radius=10)
-        TextRect.draw_text_in(surface, self.rect, self.text, self.font, self.txt_color, (0, 0, 0, 0))
+        TextRect.draw_text_in(surface, self.rect, self.text, get_font(36), self.txt_color, (0, 0, 0, 0))
         
 def run_name_screen(screen:pygame.Surface, clock: pygame.time.Clock, boxes:list[InputBox], is_single_player:bool=False) -> tuple[str, str]:
     """
@@ -247,7 +249,7 @@ def run_name_screen(screen:pygame.Surface, clock: pygame.time.Clock, boxes:list[
         player_names(tuple[str, str]): The two player-name strings; the second is empty in single-player mode.
     """
     title_font = pygame.font.Font(None, 48)
-    title = title_font.render("Enter player names", True, (255, 255, 255))
+    #title = title_font.render(t("enter_names"), True, (255, 255, 255)) - not used anymore
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -255,12 +257,12 @@ def run_name_screen(screen:pygame.Surface, clock: pygame.time.Clock, boxes:list[
                 raise SystemExit
             if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
                 if is_single_player:
-                    return boxes[0].text or "Player 1", ""#Return empty string for player 2 name
-                return boxes[0].text or "Player 1", boxes[1].text or "Player 2"
+                    return boxes[0].text or t("player_1"), ""#Return empty string for player 2 name
+                return boxes[0].text or t("player_1"), boxes[1].text or t("player_2")
             for box in boxes:
                 box.handle_event(event)
         screen.fill(window_bg)
-        TextRect.draw_centered_text(screen, (screen.get_width() // 2, 150), "Enter player names", title_font, (255, 255, 255))
+        TextRect.draw_centered_text(screen, (screen.get_width() // 2, 150), t("enter_names"), get_font(48), (255, 255, 255))
         for box in boxes:
             box.draw(screen)
         pygame.display.flip()

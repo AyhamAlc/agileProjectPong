@@ -3,6 +3,7 @@ from Shared.settings import (COLORS, HORIZONTAL_ALIGNMENT as HORIZONTAL
                             ,CENTER_ALIGNMENT as CENTER)
 import pygame
 from Models.textrect import TextRect
+from Shared.translations import t, get_font
 
 class GameOverScreen:
     """
@@ -95,38 +96,38 @@ class GameOverScreen:
         TextRect.draw_text_in(
             self.screen,
             badge_rect,
-            "GAME OVER - MATCH ENDED",
-            self.font_small,
+            t("game_over"),
+            get_font(18),
             COLORS["mint"],
             COLORS["card_bg"],
         )
 
         #draw the title
-        title_str = f"{self.winner_name} Wins!"
+        title_str = t("winner_title", name=self.winner_name)
         if self.is_single_player:
-            title_str = "You missed the ball"
-        title_rect = self.font_title.render(title_str, True, COLORS["text_light"]).get_rect(
+            title_str = t("missed_ball")
+        title_rect = get_font(40, bold=True).render(title_str, True, COLORS["text_light"]).get_rect(  # was self.font_title
             center=(self.card_rect.centerx, self.card_rect.top + 80))
         TextRect.draw_text_in(
             self.screen,
             title_rect,
             title_str,
-            self.font_title,
+            get_font(40, bold=True),
             COLORS["text_light"],
             COLORS["card_bg"],
         )
 
         # draw the winner text
-        winner_str = f"Congratulations {self.winner_name} reached the target!"
+        winner_str = t("winner_message", name=self.winner_name)
         if self.is_single_player:
-            winner_str = f"You survived {self.time_ms // 1000} s"
-        winner_rect = self.font_normal.render(winner_str, True, COLORS["mint"]).get_rect(
+            winner_str = t("survived_time", seconds=self.time_ms // 1000)
+        winner_rect = get_font(22).render(winner_str, True, COLORS["mint"]).get_rect(  # was self.font_normal
             center=(self.card_rect.centerx, self.card_rect.top + 120))
         TextRect.draw_text_in(
             self.screen,
             winner_rect,
             winner_str,
-            self.font_normal,
+            get_font(22),
             COLORS["mint"],
             COLORS["card_bg"],
         )
@@ -141,8 +142,8 @@ class GameOverScreen:
         TextRect.draw_text_in(
             self.screen,
             self.replay_rect,
-            "Replay",
-            self.font_normal,
+            t("replay"),
+            get_font(22),
             COLORS["text_dark"],
             (0, 0, 0, 0)  # Transparent background for the text (to keep the rounded corners of the button visible)
         )
@@ -155,8 +156,8 @@ class GameOverScreen:
         TextRect.draw_text_in(
             self.screen,
             self.menu_rect,
-            "Main Menu",
-            self.font_normal,
+            t("main_menu"),
+            get_font(22),
             COLORS["text_light"],
             (0, 0, 0, 0)  # Transparent background for the text (to keep the rounded corners of the button visible),
         )
@@ -169,8 +170,8 @@ class GameOverScreen:
         TextRect.draw_text_in(
             self.screen,
             self.quit_rect,
-            "Quit",
-            self.font_normal,
+            t("quit"),
+            get_font(22),
             COLORS["text_light"],
             (0, 0, 0, 0)  # Transparent background for the text (to keep the rounded corners of the button visible)
         )

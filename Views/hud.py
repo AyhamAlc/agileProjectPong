@@ -3,8 +3,10 @@
 
 import pygame
 from Shared.settings import COLORS, WIDTH, HEIGHT
+from Shared.translations import t, get_font
 from Views.card import ModalCard
 from Models.textrect import TextRect
+
 
 class HUD:
     #The HUD includes pause, quit and pause reminder after pressing pause. 
@@ -51,5 +53,10 @@ class HUD:
             self.modal_card.draw(self.screen)
             center_x = self.modal_card.card_rect.centerx
             card_top = self.modal_card.card_rect.top
-            TextRect.draw_centered_text(self.screen, (center_x, card_top + 60), "GAME PAUSED", self.font_big, COLORS["mint"])
-            TextRect.draw_centered_text(self.screen, (center_x, card_top + 120), "Press ESC or click > to resume", self.font_sub, COLORS["text_light"])
+            max_width = self.modal_card.card_rect.width - 40
+            title_size = 72
+            while get_font(title_size, bold=True).size(t("paused"))[0] > max_width:
+                title_size -= 4
+            TextRect.draw_centered_text(self.screen, (center_x, card_top + 60), t("paused"), get_font(title_size, bold=True), COLORS["mint"])  # was self.font_big
+            TextRect.draw_centered_text(self.screen, (center_x, card_top + 120), t("click_esc"), get_font(32), COLORS["text_light"])  # was self.font_sub
+                    
