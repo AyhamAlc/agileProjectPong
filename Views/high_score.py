@@ -340,7 +340,7 @@ class SinglePlayerHighScore(ModalCard):
             if not isinstance(times, list):
                 continue
             # Filter out non-numeric times
-            valid_times = [x for x in times if isinstance(t, (int, float))]
+            valid_times = [x for x in times if isinstance(x, (int, float))]
             if not valid_times:
                 continue
             best_time = max(valid_times)
