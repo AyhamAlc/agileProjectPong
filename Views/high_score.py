@@ -13,7 +13,8 @@ from Models.textrect import TextRect
 #BUild this file path so that it works on any computer, regardless of the current working directory
 PROJECT_ROOT = Path(__file__).parent.parent
 #SCORE_FILE = PROJECT_ROOT /"Data" / "high_score.sample.json"#testing the sample data when no players are available
-SCORE_FILE = PROJECT_ROOT /"Data" / "scores.json" #use this file when the game is running normally
+SCORE_FILE = PROJECT_ROOT /"Data" / "scores.json" 
+TIME_FILE = PROJECT_ROOT /"Data" / "times.json" 
 TOP_AMOUNT = 5
 WIN_SCORE = 8
 
@@ -265,7 +266,7 @@ class HighScoreModeSelection(ModalCard):
             "Two Player", self.font_btn,
             COLORS["text_dark"], (0, 0, 0, 0)
         )
-
+        
         # Return button
         pygame.draw.rect(
             self.screen, COLORS["btc_sec"],
@@ -277,6 +278,7 @@ class HighScoreModeSelection(ModalCard):
             "Return to Menu", self.font_btn,
             COLORS["text_light"], (0, 0, 0, 0)
         )
+
 
     # Run the selection screen
     def run(self):
@@ -299,3 +301,122 @@ class HighScoreModeSelection(ModalCard):
             self.draw()
 
             pygame.display.flip()
+
+class SinglePlayerHighScore(ModalCard):
+    def __init__(self, screen):
+        super().__init__(screen, width=720, height=560)
+        self.screen = screen
+        self.font_badge = pygame.font.SysFont(None, 20, bold=True)
+        self.font_title = pygame.font.SysFont(None, 40, bold=True)
+        self.font_sub = pygame.font.SysFont(None, 22)
+        self.font_th = pygame.font.SysFont(None, 20, bold=True)
+        self.font_row = pygame.font.SysFont(None, 24)
+        self.font_btn = pygame.font.SysFont(None, 24, bold=True)
+
+        #return to main menu button
+        self.btn_return = pygame.Rect(self.card_rect.centerx - 210, self.card_rect.bottom - 66, 420, 46)
+        #read the file when the screen is initialized
+        self.players = self.load_times(TIME_FILE)
+
+    def run(self, surface):
+        running = True
+        while running:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    raise SystemExit
+                action = self.handle_event(event)
+                if action == "menu":
+                    running = False
+
+            self.screen.fill(COLORS["bg_color"])
+            self.draw(surface)
+            pygame.display.flip()
+
+    def process_times(self, data):
+        players = []
+        for name, times in data.items():
+            if not isinstance(times, list):
+                continue
+            # Filter out non-numeric times
+            valid_times = [t for t in times if isinstance(t, (int, float))]
+            if not valid_times:
+                continue
+            best_time = max(valid_times)
+            players.append({
+                "name": name,
+                "best_time": best_time
+            })
+        # Sort players by best time (descending)
+        players.sort(key=lambda p: p["best_time"], reverse=True)
+        return players[:TOP_AMOUNT] 
+
+    def load_times(self, file_path):
+        try:
+            with open(file_path, "r") as f:
+                data = json.load(f)  
+        except (FileNotFoundError, json.JSONDecodeError):
+            return []
+
+        if not isinstance(data, dict):
+            return []
+        return self.process_times(data)
+
+    def draw(self, surface):
+        super().draw(surface)
+
+        # Draw title
+        badge_rect = pygame.Rect(0, 0, 200, 26)
+        badge_rect.center = (self.card_rect.centerx, self.card_rect.top + 32)
+        pygame.draw.rect(surface, COLORS["mint"], badge_rect, width=1, border_radius=13)
+
+        TextRect.draw_text_in(surface, badge_rect, "Single Player", self.font_badge, COLORS["mint"], COLORS["card_bg"])
+
+        TextRect.draw_centered_text(surface, (self.card_rect.centerx, self.card_rect.top + 75), "Leaderboard", self.font_title, COLORS["text_light"])
+        TextRect.draw_centered_text(surface, (self.card_rect.centerx, self.card_rect.top + 105), "Beat the best record!", self.font_sub, COLORS["text_muted"])
+
+        # Draw table header
+        left = self.card_rect.left
+        col_rank = left + 50
+        col_player = left + 160
+        col_time = left + 380
+
+        th_y = self.card_rect.top + 150
+        TextRect.draw_centered_text(surface, (col_rank, th_y), "Rank", self.font_th, COLORS["text_muted"])
+        TextRect.draw_centered_text(surface, (col_player, th_y), "Player", self.font_th, COLORS["text_muted"])
+        TextRect.draw_centered_text(surface, (col_time, th_y), "Best Time", self.font_th, COLORS["text_muted"])
+
+        pygame.draw.line(surface, COLORS["text_muted"], (left + 40, th_y + 14), (self.card_rect.right - 30, th_y + 14), 1)
+
+        # Draw rows of high scores
+        y = th_y + 45
+        if not self.players:
+            TextRect.draw_centered_text(surface, (self.card_rect.centerx, y), "No players yet", self.font_row, COLORS["text_muted"])
+        else:
+            rank = 1
+            for score in self.players:
+                if rank == 1:
+                    color = COLORS["gold"]
+                elif rank == 2:
+                    color = COLORS["silver"]
+                elif rank == 3:
+                    color = COLORS["text_light"]
+                else:
+                    color = COLORS["text_light"]
+                TextRect.draw_centered_text(surface, (col_rank, y), str(rank), self.font_row, color)
+                TextRect.draw_centered_text(surface, (col_player, y), score.get("name", "Unknown"), self.font_row, COLORS["text_light"])
+                TextRect.draw_centered_text(surface, (col_time, y), f"{score.get('best_time', 0):.2f} s", self.font_row, COLORS["text_light"])
+                y += 40
+                rank += 1
+
+        #draw return button
+        pygame.draw.rect(self.screen, COLORS["mint"], self.btn_return, border_radius=8)
+        TextRect.draw_text_in(self.screen, self.btn_return, "Return to Menu", self.font_btn, COLORS["text_dark"], (0, 0, 0, 0))
+
+    def handle_event(self, event):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.btn_return.collidepoint(event.pos):
+                return "menu"
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            return "menu"
+        return None
