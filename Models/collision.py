@@ -57,7 +57,7 @@ class Collision:
             ball.direction = (360 - ball.direction) % 360  # Reverse the ball's vertical direction
             
 
-    def third_wall_collision_detection(ball, field):
+    def third_wall_collision_detection(ball:ball, field:GameField, is_single_player:bool):
       """
         Check for collision between the ball and the third wall of single player
         
@@ -65,7 +65,7 @@ class Collision:
         The left boundary remains a goal boundary.
       """
 
-      if not field.is_single_player:
+      if not is_single_player:
         return
 
       right_wall = field.rect.right - FIELD_SINGLE_PLAYER_RIGHT_WALL_THICKNESS // 2   # Calculate the inner edge of the thicker right wall

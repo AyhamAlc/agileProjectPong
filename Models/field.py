@@ -20,7 +20,7 @@ class GameField:
              width(int): Width of the playing field.
              height(int): Height of the playing field.
              wall_thickness(int): Thickness of the field boundaries, default = 20
-             is_single_player(bool): default = False
+
         """
         self.x = x
         self.y = y
@@ -29,19 +29,19 @@ class GameField:
         self.wall_thickness = wall_thickness
         self.rect = pygame.Rect(x, y, width, height)
         self.inner_rect = self.rect.inflate(-wall_thickness, -wall_thickness)
-        self.is_single_player = is_single_player
 
-    def draw(self, surface: pygame.Surface) -> None:
+    def draw(self, surface: pygame.Surface, is_single_player: bool) -> None:
         """
         Draw self on a Pygame surface.
 
         Args:
             surface(pygame.Surface): The surface on which to draw the game field.
+            is_single_player(bool): the boolean held by GameState
         """        
         #Left and Right boundaries
         pygame.draw.line(surface, FIELD_VERTICAL_WALL_COLOR, (self.rect.left, self.rect.top), (self.rect.left, self.rect.bottom), self.wall_thickness)
         #Right boundary
-        if self.is_single_player:
+        if is_single_player:
             right_wall_color = FIELD_SINGLE_PLAYER_RIGHT_WALL_COLOR
             right_wall_thickness = FIELD_SINGLE_PLAYER_RIGHT_WALL_THICKNESS
         else:
@@ -70,12 +70,13 @@ class GameField:
             pygame.draw.line(surface, FIELD_DIVIDER_COLOR, (x, y_start), (x, y_end), 2)
 
     
-    def check_goal(self, ball: ball) -> str | None:        
+    def check_goal(self, ball: ball, is_single_player: bool) -> str | None:        
         """
         Checks for goal side
         
         Args:
             ball(ball): the game ball of current game
+            is_single_player(bool): the boolean held by GameState
         
         Returns:
             Goal side (str | None): "left", "right", or None
@@ -83,7 +84,7 @@ class GameField:
         if ball.x - ball.radius <= self.rect.left:
             return "left"
         
-        if ball.x + ball.radius >= self.rect.right and not self.is_single_player:
+        if ball.x + ball.radius >= self.rect.right and not is_single_player:
             return "right"
         return None
     
