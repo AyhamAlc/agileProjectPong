@@ -4,6 +4,7 @@ from Shared.settings import (COLORS, HORIZONTAL_ALIGNMENT as HORIZONTAL
 import pygame
 from Models.textrect import TextRect
 from Shared.translations import t, get_font
+from Shared.sfx import SFX, sfx
 
 class GameOverScreen:
     """
@@ -64,10 +65,13 @@ class GameOverScreen:
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             mouse_pos = pygame.mouse.get_pos()
             if self.replay_rect.collidepoint(mouse_pos):
+                sfx.play_sound(sfx.click)
                 return "replay"
             elif self.menu_rect.collidepoint(mouse_pos):
+                sfx.play_sound(sfx.click)
                 return "menu"
             elif self.quit_rect.collidepoint(mouse_pos):
+                sfx.play_sound(sfx.click)
                 return "quit"
         #KEYBOARD INPUTS
         if event.type == pygame.KEYDOWN:

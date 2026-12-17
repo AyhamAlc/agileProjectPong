@@ -23,6 +23,18 @@ PADDLE_SPEED_INCREMENT = 1
 BALL_MAX_SPEED = 25
 PADDLE_MAX_SPEED = 13
 
+"""sound settings"""
+# Path to sound files
+BGM_PATH = "Data/sounds/BGM.mp3"
+CLICK_SFX_PATH = "Data/sounds/click.wav"
+PADDLE_HIT_SFX_PATH = "Data/sounds/Paddle.mp3"
+WALL_HIT_SFX_PATH = "Data/sounds/wall hit.wav"
+GOAL_SFX_PATH = "Data/sounds/goal.wav"
+SINGLE_PLAYER_END_SFX_PATH = "Data/sounds/game_over.wav"
+TWO_PLAYER_END_SFX_PATH = "Data/sounds/game_over.wav"
+BGM_VOLUME = 0.4    # Volume level for background music
+SFX_VOLUME = 0.7    #  Volume level for sound effects 
+
 """Dictionary of all colors provided by pygame Color"""
 """Key is the Name entry on this table: https://www.pygame.org/docs/ref/color_list.html"""
 COLORS = {

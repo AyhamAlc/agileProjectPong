@@ -6,7 +6,7 @@ from Shared.settings import COLORS, WIDTH, HEIGHT
 from Shared.translations import t, get_font
 from Views.card import ModalCard
 from Models.textrect import TextRect
-
+from Shared.sfx import sfx
 
 class HUD:
     #The HUD includes pause, quit and pause reminder after pressing pause. 
@@ -26,12 +26,15 @@ class HUD:
         mouse_pos = pygame.mouse.get_pos()
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.pause_rect.collidepoint(mouse_pos):
+                sfx.play_sound(sfx.click)
                 return "pause"
             elif self.exit_rect.collidepoint(mouse_pos):
+                sfx.play_sound(sfx.click)
                 return "exit"
 
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE or event.key == pygame.K_p:
+                sfx.play_sound(sfx.click)
                 return "pause"
         return None
     #buttons 

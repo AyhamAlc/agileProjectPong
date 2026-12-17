@@ -3,6 +3,7 @@ from Shared.settings import FIELD_SINGLE_PLAYER_RIGHT_WALL_THICKNESS
 from Models.ball import ball
 from Models.paddle import Paddle
 from Models.field import GameField
+from Shared.sfx import SFX, sfx
 
 class Collision:
     """
@@ -35,6 +36,7 @@ class Collision:
                     # Normalize to [-180, 180] and clamp to [-75, 75] so it always goes right
                     new_dir = (new_dir + 180) % 360 - 180
                     ball.direction = max(-75, min(75, new_dir)) % 360
+                    sfx.play_sound(sfx.paddle_hit)
                                 
                 # Right paddle (ball was moving right: direction < 90 or > 270)
                 elif ball.direction < 90 or ball.direction > 270:
@@ -42,7 +44,8 @@ class Collision:
                     new_dir = (180 - ball.direction) + offset * 45
                     # Clamp to [105, 255] so it always goes left
                     new_dir = new_dir % 360
-                    ball.direction = max(105, min(255, new_dir))                    
+                    ball.direction = max(105, min(255, new_dir))    
+                    sfx.play_sound(sfx.paddle_hit)                
 
     def wall_collision_detection(ball: ball, field: GameField) -> None:
         """
@@ -55,6 +58,7 @@ class Collision:
         """
         if ball.y - ball.radius <= field.inner_rect.top or ball.y + ball.radius >= field.inner_rect.bottom:
             ball.direction = (360 - ball.direction) % 360  # Reverse the ball's vertical direction
+            sfx.play_sound(sfx.wall_hit)
             
 
     def third_wall_collision_detection(ball:ball, field:GameField, is_single_player:bool):
@@ -74,4 +78,4 @@ class Collision:
         if ball.direction < 90 or ball.direction > 270:   # Only bounce if the ball is moving towards the right
           ball.x = right_wall - ball.radius
           ball.direction = (180 - ball.direction) % 360  # Reverse the ball's horizontal direction
-            
+          sfx.play_sound(sfx.wall_hit)

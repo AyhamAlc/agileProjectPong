@@ -3,7 +3,7 @@ from Models.textrect import TextRect
 import Shared.settings
 from Views.instruction import InstructionsScreen
 from Shared.translations import t, get_font, next_language, get_language, LANGUAGES
-
+from Shared.sfx import sfx
 
 button_bg = Shared.settings.COLORS["mint"]
 hover_color = Shared.settings.COLORS['mint_hover']
@@ -167,9 +167,11 @@ class Menu:
                     return "quit"
                 elif event.type == pygame.MOUSEBUTTONDOWN:
                     if self.corner_button.is_clicked(event.pos):
+                            sfx.play_sound(sfx.click)
                             return "settings"
                     for button in self.buttons:
                         if button.is_clicked(event.pos):
+                            sfx.play_sound(sfx.click)
                             return button.text.lower()   # "1 player", "2 player", or "Quit"
                     
             self.draw(surface)
@@ -195,8 +197,10 @@ class Menu:
                     raise SystemExit
                 if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                     if view.button_return.collidepoint(event.pos):
+                        sfx.play_sound(sfx.click)
                         return "menu"
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                    sfx.play_sound(sfx.click)
                     return "menu"
 
             screen.fill(bg_color)
@@ -253,6 +257,7 @@ class SelectModeScreen:
                  if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                      for i, button in enumerate(self.buttons):
                            if button.is_clicked(event.pos):
+                               sfx.play_sound(sfx.click)
                                return self.results[i]
 
              self.screen.fill(self.bg_color)
@@ -329,17 +334,23 @@ class SettingsScreen:
                     pygame.quit()
                     raise SystemExit
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                    sfx.play_sound(sfx.click)
                     return "menu"
                 if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                     if self.buttons[0].is_clicked(event.pos):
+                        sfx.play_sound(sfx.click)
                         ball.append(ball.pop(0))
                     elif self.buttons[1].is_clicked(event.pos):
+                        sfx.play_sound(sfx.click)
                         paddle.append(paddle.pop(0))
                     elif self.buttons[2].is_clicked(event.pos):
+                        sfx.play_sound(sfx.click)
                         table.append(table.pop(0))
                     elif self.buttons[3].is_clicked(event.pos):
+                        sfx.play_sound(sfx.click)
                         next_language()
                     elif self.buttons[4].is_clicked(event.pos):
+                        sfx.play_sound(sfx.click)
                         return "menu"
 
             self.screen.fill(self.bg_color)
