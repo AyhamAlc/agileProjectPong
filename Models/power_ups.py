@@ -1,4 +1,10 @@
 import random
+import os
+import pygame
+
+IMAGE_PATH = os.path.join(
+    os.path.dirname(__file__), "..", "Shared", "pics", "big_paddle_contrast.png"
+)
 
 def random_spawn_point(area, margin_x=120, margin_y=60):
     spawn_area = area.inflate(-2 * margin_x, -2 * margin_y)
@@ -20,6 +26,44 @@ class PowerUpSpawner:
         self.timer += dt
         if self.timer >= self.next_ms:
             self.timer = 0
-            self.next_ms = random.randint(self.min_ms, self.max_ms)   
+            self.next_ms = random.randint(self.min_ms, self.max_ms)   #TODO determine when the Power Up must spawn(now it's random)
             return True
         return False
+
+
+class PaddleIncrementPowerUp:
+    def __init__(self, image):
+        self.image = image
+        self.rect = self.image.get_rect()
+
+        self.active = False
+        self.timer = 0
+        self.duration = 10000  # 10 seconds  #TODO determine how long the power-up must work
+
+        self.paddle = None
+        self.original_height = None
+
+    def activate(self, paddle):
+        self.deactivate()  
+        self.paddle = paddle
+        self.original_height = paddle.rect.height
+        self._set_height(int(self.original_height * 1.5))
+        self.active = True
+        self.timer = 0
+
+    def update(self, dt):
+        if not self.active:
+            return
+        self.timer += dt
+        if self.timer >= self.duration:
+            self.deactivate()
+
+    def deactivate(self):
+        if self.active:
+            self._set_height(self.original_height)
+            self.active = False
+
+    def _set_height(self, height):
+        center = self.paddle.rect.center
+        self.paddle.rect.height = height
+        self.paddle.rect.center = center
