@@ -56,6 +56,12 @@ class InstructionsScreen(ModalCard):
             t("tp_throwing"),
             t("tp_game_over"),
         ]
+
+        self.power_up_lines = [
+            t("pu_appearence"),
+            t("pu_pickup"),
+            t("pu_paddle_increment"),
+        ]
    
     def draw(self):
 
@@ -170,6 +176,15 @@ class InstructionsScreen(ModalCard):
                     self.font_body,
                     COLORS["text_light"],
                     (0, 0, 0, 0),
+                    horizontal="left",
+                )
+                y += 28
+
+            for line in self.power_up_lines:
+                line_rect = pygame.Rect(left_margin + 12, y, content_width - 12, 26)
+                TextRect.draw_text_in(
+                    self.screen, line_rect, f"• {line}",
+                    self.font_body, COLORS["text_light"], (0, 0, 0, 0),
                     horizontal="left",
                 )
                 y += 28

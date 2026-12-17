@@ -77,6 +77,9 @@ TEXT = {
         "tp_serving": "Serving: After a goal, the ball oscillates along the serving paddle.",
         "tp_throwing": "Throwing: Press 'SPACE' to throw the ball at an angle based on its position.",
         "tp_game_over": "Game Over: The first player to reach 8 goals wins the match.",
+        "pu_appearence": "Power-ups appear at random spots every 5-15 seconds.",
+        "pu_pickup": "Hit one with the ball to pick it up.",
+        "pu_paddle_increment": "Big Paddle: your paddle is 50% longer for 10 seconds.",
         "start_game": "Start Game"
     },
 
@@ -154,6 +157,9 @@ TEXT = {
         "tp_serving": "Serve: Efter ett mål glider bollen fram och tillbaka längs den servande racketen.",
         "tp_throwing": "Kast: Tryck på MELLANSLAG för att kasta bollen i en vinkel som beror på dess position.",
         "tp_game_over": "Slut: Den första spelaren som gör 8 mål vinner matchen.",
+        "pu_appearence": "Power-ups dyker upp på slumpmässiga platser var 5-15:e sekund.",
+        "pu_pickup": "Träffa en med bollen för att ta upp den.",
+        "pu_paddle_increment": "Stor racket: din racket blir 50 % längre i 10 sekunder.",
         "start_game": "Starta spelet",
     },
 
@@ -231,6 +237,9 @@ TEXT = {
         "tp_serving": "Подача: після гола м'яч рухається вздовж ракетки гравця, що подає.",
         "tp_throwing": "Кидок: натисніть ПРОБІЛ, щоб кинути м'яч під кутом, що залежить від його положення.",
         "tp_game_over": "Кінець гри: перемагає гравець, який першим заб'є 8 голів.",
+        "pu_appearence": "Бонуси з'являються у випадкових місцях кожні 5-15 секунд.",
+        "pu_pickup": "Влучіть у бонус м'ячем, щоб підібрати його.",
+        "pu_paddle_increment": "Велика ракетка: ваша ракетка стає на 50% довшою на 10 секунд.",
         "start_game": "Почати гру",
     },
 
@@ -308,6 +317,9 @@ TEXT = {
         "tp_serving": "সার্ভ: গোলের পর বলটি সার্ভকারী প্যাডেল বরাবর দুলতে থাকে।",
         "tp_throwing": "ছোড়া: বলের অবস্থান অনুযায়ী কোণে ছুড়তে SPACE চাপুন।",
         "tp_game_over": "খেলা শেষ: যে খেলোয়াড় প্রথমে ৮টি গোল করবে সে ম্যাচ জিতবে।",
+        "pu_appearence": "প্রতি ৫-১৫ সেকেন্ডে মাঠের এলোমেলো জায়গায় পাওয়ার-আপ দেখা যায়।",
+        "pu_pickup": "পাওয়ার-আপ তুলতে বল দিয়ে সেটিতে আঘাত করুন।",
+        "pu_paddle_increment": "বড় প্যাডেল: আপনার প্যাডেল ১০ সেকেন্ডের জন্য ৫০% লম্বা হয়।",
         "start_game": "খেলা শুরু করুন",
     },
 
@@ -385,6 +397,9 @@ TEXT = {
         "tp_serving": "发球：进球后，球会沿发球方的球拍来回移动。",
         "tp_throwing": "抛球：按空格键，根据球的位置以一定角度抛出。",
         "tp_game_over": "游戏结束：先进 8 球的玩家赢得比赛。",
+        "pu_appearence": "每隔5到15秒，场地上的随机位置会出现道具。",
+        "pu_pickup": "用球击中道具即可拾取。",
+        "pu_paddle_increment": "加长球拍：你的球拍变长50%，持续10秒。",
         "start_game": "开始游戏",
     },
 }
