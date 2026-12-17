@@ -122,12 +122,13 @@ QUESTIONS = {
 
 }
 # return a question in the user's language, if not available return in English
-def get_question(language):
-    return random.choice(QUESTIONS.get(language, QUESTIONS["en"]))
+def get_question(language=None):
+    language = get_language()
+    return QUESTIONS.get(language, QUESTIONS["en"])
 
 def get_random_question(last_question=None):
     questions = get_question()
-    questions = random.choice(QUESTIONS)
-    while questions == last_question:
-        questions = random.choice(QUESTIONS)
+    questions = random.choice(questions)
+    while questions == last_question and len(questions) > 1:
+        questions = random.choice(questions)
     return questions
