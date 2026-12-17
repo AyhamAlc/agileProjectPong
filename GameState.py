@@ -1,3 +1,4 @@
+
 import pygame
 from Shared.settings import FPS, SERVE_KEYS, TABLE_COLORS, WIDTH, HEIGHT, COLORS, PADDLE_SIZES, PADDLE_SPEED, PADDLE_COLORS, SERVE_INITIAL_SIDE
 from Shared.translations import t
@@ -12,6 +13,8 @@ from Models.paddle import Paddle
 from Models.ball import ball as Ball
 from Models.menu import Menu, SelectModeScreen, SettingsScreen
 from Models.game import InputBox, run_name_screen, speed_modifier, LiveScoreBoard
+from Models.rally import Rally
+from Models.questions import get_random_question
 from Shared.sfx import SFX
 
 class GameState:
@@ -60,6 +63,8 @@ class GameState:
         self.dt = 0
         self.serving_side= None
         self.scoreboard = None
+        self.rally = Rally(screen=self.screen)
+        self.last_question = None
 
     def run(self) -> None:
         """
@@ -184,6 +189,7 @@ class GameState:
         )
 
         self.clock.tick()
+        self.rally.new_match()
 
     def run_high_scores(self) -> None:
         """
@@ -309,6 +315,7 @@ class GameState:
             goal_side(str): the side where the Ball passed the goal line, "left" or "right"
         """
         scoring_side = "right" if goal_side == "left" else "left" #A goal on left side means right player scored
+        self.rally.reset() #Reset rally count on goal
         self.scores[scoring_side] += 1
         self.scoreboard.add_point(goal_side)
 
@@ -329,12 +336,17 @@ class GameState:
                     self.player_names["right"],
                     self.scores["right"],
                 )
-
+            question = get_random_question(self.last_question)
+            self.last_question = question
             self.game_over_ui = GameOverScreen(
                 self.screen,
                 self.player_names[scoring_side],
                 self.is_single_player,
                 self.scoreboard.past_ms,
+                names=self.player_names,
+                score=self.scores,
+                best_rally=self.rally.best,
+                question=question
             )
         else:
             self.SFX.play_goal()
@@ -394,7 +406,12 @@ class GameState:
             )
         else:
             self.game_ball.ball_movement()
+            #was the ball moving left before the paddle check
+            was_moving_left = 90 < self.game_ball.direction % 360 < 270
             Collision.collision_detection(self.game_ball, self.game_paddles)
+            #if the direction flipped, the ball hit a paddle 
+            if was_moving_left != (90 < self.game_ball.direction % 360 < 270):
+                self.rally.hit()
             Collision.wall_collision_detection(self.game_ball, self.game_field)
             Collision.third_wall_collision_detection(
                 self.game_ball,
@@ -415,6 +432,8 @@ class GameState:
 
         self.scoreboard.draw(self.screen)
         self.hud.draw(self.is_paused)
+        if not self.is_single_player:
+            self.rally.draw(self.screen)
 
         if self.show_popup:
             self.popup.draw()

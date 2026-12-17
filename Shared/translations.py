@@ -53,6 +53,14 @@ TEXT = {
         "paused": "GAME PAUSED",
         "click_esc": "Press ESC or click > to resume",
 
+        #rally.py
+        "rally": "Rally: {count}",
+        "question_title": "Talk about it!", 
+        "best_rally": "Best Rally: {count}",
+        "rally_nice": "Nice Rally!",
+        "rally_amazing": "Amazing Rally!",
+        "rally_close": "Close to win!",
+
         # main.py
         "window_title": "Pong",
 
@@ -133,6 +141,14 @@ TEXT = {
         "paused": "SPELET PAUSAT",
         "click_esc": "Tryck ESC eller klicka på > för att fortsätta",
 
+        # rally.py
+        "rally": "Bollduell: {count}",
+        "question_title": "Prata om det!",
+        "best_rally": "Bästa bollduell: {count}",
+        "rally_nice": "Snyggt!",
+        "rally_amazing": "Grym bollduell!",
+        "rally_close": "Nära vinsten!",
+        
         # main.py
         "window_title": "Pong",
 
@@ -212,6 +228,14 @@ TEXT = {
         # hud.py
         "paused": "ГРУ ПРИЗУПИНЕНО",
         "click_esc": "Натисніть ESC або > щоб продовжити",
+
+        # rally.py
+        "rally": "Розіграш: {count}",
+        "question_title": "Поговоріть про це!",
+        "best_rally": "Найкращий розіграш: {count}",
+        "rally_nice": "Чудово!",
+        "rally_amazing": "Неймовірний розіграш!",
+        "rally_close": "Перемога близько!",
 
         # main.py
         "window_title": "Pong",
@@ -293,6 +317,14 @@ TEXT = {
         "paused": "খেলা বিরতিতে",
         "click_esc": "আবার শুরু করতে ESC চাপুন বা > ক্লিক করুন",
 
+        # rally.py
+        "rally": "র‍্যালি: {count}",
+        "question_title": "এটা নিয়ে কথা বলো!",
+        "best_rally": "সেরা র‍্যালি: {count}",
+        "rally_nice": "দারুণ!",
+        "rally_amazing": "অসাধারণ র‍্যালি!",
+        "rally_close": "জয় খুব কাছে!",
+
         # main.py
         "window_title": "Pong",
 
@@ -372,6 +404,14 @@ TEXT = {
         # hud.py
         "paused": "游戏已暂停",
         "click_esc": "按 ESC 或点击 > 继续",
+
+        # rally.py
+        "rally": "对打：{count}",
+        "question_title": "聊一聊！",
+        "best_rally": "最长对打：{count}",
+        "rally_nice": "漂亮！",
+        "rally_amazing": "精彩对打！",
+        "rally_close": "胜利就在眼前！",
 
         # main.py
         "window_title": "Pong",
