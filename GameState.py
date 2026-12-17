@@ -12,6 +12,7 @@ from Models.paddle import Paddle
 from Models.ball import ball as Ball
 from Models.menu import Menu, SelectModeScreen, SettingsScreen
 from Models.game import InputBox, run_name_screen, speed_modifier, LiveScoreBoard
+from Shared.sfx import SFX
 
 class GameState:
     """
@@ -32,6 +33,8 @@ class GameState:
         self.storage = ScoreStorage()
         self.font = pygame.font.Font(None, 36)
         self.menu_bg = COLORS["bg_color"]
+        self.SFX = SFX()
+        self.SFX.play_bgm()
 
         self.game_field = GameField(0, 0, WIDTH, HEIGHT)
 
@@ -233,6 +236,7 @@ class GameState:
                     and event.button == 1
                     and self.popup.button_return.collidepoint(event.pos)
                 ):
+                    self.SFX.play_click()
                     self.show_popup = False
                     self.clock.tick()
                 continue #Continues in game loop in start_game()
@@ -240,8 +244,10 @@ class GameState:
             hud_action = self.hud.handle_events(event)
             if hud_action == "pause" and not self.game_over_active:
                 self.is_paused = not self.is_paused
+                self.SFX.pause_bgm() if self.is_paused else self.SFX.unpause_bgm()
             elif hud_action == "exit":
                 self.running = False
+                self.SFX.unpause_bgm()
                 continue #Continues in game loop in start_game()
 
             self.handle_serve_event(event)
@@ -280,8 +286,10 @@ class GameState:
         action = self.game_over_ui.handle_events(event)
 
         if action == "replay":
+            self.SFX.unpause_bgm()
             self.reset_game()
         elif action == "menu":
+            self.SFX.unpause_bgm()
             self.running = False
         elif action == "quit":
             self.running = False
@@ -306,6 +314,8 @@ class GameState:
 
         if max(self.scores.values()) >= self.target_score:
             self.game_over_active = True
+            self.SFX.pause_bgm()
+            self.SFX.game_over(self.is_single_player)
 
             if self.is_single_player:
                 self.storage.save_time(
@@ -327,6 +337,7 @@ class GameState:
                 self.scoreboard.past_ms,
             )
         else:
+            self.SFX.play_goal()
             self.game_ball.reset(goal_side)
             self.serving_side = (
                 None
