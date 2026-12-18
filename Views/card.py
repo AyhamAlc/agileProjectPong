@@ -1,8 +1,11 @@
 #this is for reusable pop up card component when clicking pause or scoreboard, it will be used in the game over screen as well.
 
 import pygame
+
+
 from Shared.settings import COLORS, WIDTH, HEIGHT, CENTER_ALIGNMENT, HORIZONTAL_ALIGNMENT, VERTICAL_ALIGNMENT
 from Shared.translations import t, get_font
+
 from Models.textrect import TextRect
 
 class ModalCard:
@@ -88,6 +91,7 @@ class NotificationCard:
 
         self.screen.blit(card_surface, self.card_rect) # Draw the completed card
 
+
 class QuestionCard:
     def __init__(self, screen, width=700, height=300):
         self.screen = screen
@@ -121,3 +125,4 @@ class QuestionCard:
         # Keyboard instructions
         controls = get_font(24).render(t("question_controls"), True, COLORS["text_muted"])
         self.screen.blit(controls, controls.get_rect(center=(center_x, card_top + 255)))
+
