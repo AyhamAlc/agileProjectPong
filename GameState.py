@@ -1,5 +1,6 @@
 import pygame
-from Shared.settings import FPS, SERVE_KEYS, TABLE_COLORS, WIDTH, HEIGHT, COLORS, PADDLE_SIZES, PADDLE_SPEED, PADDLE_COLORS, SERVE_INITIAL_SIDE
+import random
+from Shared.settings import FPS, SERVE_KEYS, TABLE_COLORS, WIDTH, HEIGHT, COLORS, PADDLE_SIZES, PADDLE_SPEED, PADDLE_COLORS, SERVE_INITIAL_SIDE, QUESTION_MILESTONES
 from Shared.translations import t
 from Views.hud import HUD
 from Views.high_score import HighScoreModeSelection, TwoPlayerLeaderboard, SinglePlayerHighScore
@@ -14,7 +15,7 @@ from Models.menu import Menu, SelectModeScreen, SettingsScreen
 from Models.game import InputBox, run_name_screen, speed_modifier, LiveScoreBoard
 from Models.power_ups import PowerUpSpawner, random_power_up, spawn_power_up
 from Models.rally import Rally
-from Models.questions import get_random_question
+from Models.questions import get_random_question, get_multiplayer_question
 from Models.power_ups import PowerUpSpawner, random_power_up, spawn_power_up
 from Shared.sfx import SFX
 
@@ -71,6 +72,9 @@ class GameState:
         self.scoreboard = None
         self.rally = Rally(screen=self.screen)
         self.last_question = None
+        self.question_active = False
+        self.last_multiplayer_question = None
+        self.triggered_milestones = set()
 
     def run(self) -> None:
         """
@@ -154,6 +158,8 @@ class GameState:
 
         Creates:
             paddles, ball, scoreboard, and speed controller
+        Resets:
+            2P question state and triggered score milestones
         
         Setup dependant on selected game mode (1 player or 2 player)
         """
@@ -180,6 +186,10 @@ class GameState:
         self.is_paused = False
         self.scores = {"left": 0, "right": 0}
         self.dt = 0
+        self.question_active = False 
+        self.last_multiplayer_question = None
+        self.triggered_milestones.clear()
+        self.hud.hide_question()
         self.serving_side = (
             None
             if self.is_single_player
@@ -255,6 +265,19 @@ class GameState:
                     self.clock.tick()
                 continue #Continues in game loop in start_game()
 
+            if self.question_active:
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_n:
+                        self.last_multiplayer_question = get_multiplayer_question(
+                            self.last_multiplayer_question)
+                        self.hud.show_question(self.last_multiplayer_question)
+                        
+                    elif event.key == pygame.K_RETURN:
+                        self.question_active = False
+                        self.hud.hide_question()
+
+                continue
+            
             hud_action = self.hud.handle_events(event)
             if hud_action == "pause" and not self.game_over_active:
                 self.is_paused = not self.is_paused
@@ -284,6 +307,7 @@ class GameState:
         ):
             self.game_ball.throw_from_paddle(self.serving_side)
             self.serving_side = None
+            self.hud.hide_notification() # Hide serve notification once the ball is served
 
     def handle_game_over_event(self, event:pygame.Event) -> None:
         """
@@ -302,6 +326,9 @@ class GameState:
         if action == "replay":
             self.SFX.unpause_bgm()
             self.reset_game()
+            if not self.is_single_player:
+                self.serving_side = random.choice(["left", "right"]) #In case we want to hold the ball oscillating
+                self.hud.show_notification(t("spacebar_serve")) #prompt before replaying
         elif action == "menu":
             self.SFX.unpause_bgm()
             self.running = False
@@ -368,6 +395,18 @@ class GameState:
                 if self.is_single_player
                 else goal_side
             )
+            # Notification - Serve promopt
+            if not self.is_single_player and sum(self.scores.values()) == 1:
+                self.hud.show_notification(t("spacebar_serve"))
+            # Show icebreaker question at score milestones
+            score = self.scores[scoring_side]
+            if (not self.is_single_player
+                and score in QUESTION_MILESTONES
+                and score not in self.triggered_milestones):
+                self.triggered_milestones.add(score)
+                self.last_multiplayer_question = get_multiplayer_question(self.last_multiplayer_question)
+                self.question_active = True
+                self.hud.show_question(self.last_multiplayer_question)
 
     def update(self) -> None:
         """
@@ -376,16 +415,16 @@ class GameState:
         Checks for goals, updates the scoreboard and speed, moves paddles and ball, 
         and checks for collisions.
         
-        Does nothing while the instructions popup, pause state, or game-over screen is active.
+        Does nothing while the instructions popup, pause state, icebreaker questions or game-over screen is active.
         """
-        if self.show_popup or self.game_over_active or self.is_paused:
+        if self.show_popup or self.game_over_active or self.is_paused or self.question_active:
             return
 
         goal_side = self.game_field.check_goal(self.game_ball, self.is_single_player)
         if goal_side is not None:
             self.handle_goal(goal_side)
 
-        if self.game_over_active:
+        if self.game_over_active or self.question_active:
             return
 
         self.scoreboard.update(self.dt)

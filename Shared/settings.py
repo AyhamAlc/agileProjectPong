@@ -7,6 +7,7 @@ WIDTH = 1280
 HEIGHT =  720
 FPS = 60
 BG_COLOR = "black"
+QUESTION_MILESTONES = (3, 5, 7) # when icebreaker ques are asked.
 
 """ball properties"""
 
