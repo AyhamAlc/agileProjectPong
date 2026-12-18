@@ -2,7 +2,10 @@
 # Game class: main game loop (handle input, update, draw).
 # Creates the field, ball and paddle and connects them.
 import pygame
-from Shared.settings import BALL_SPEED_INCREMENT,INTERVAL_S, PADDLE_SPEED_INCREMENT, COLORS
+from Shared.settings import (BALL_SPEED_INCREMENT, INTERVAL_S, PADDLE_SPEED_INCREMENT, COLORS,
+                             HORIZONTAL_ALIGNMENT as HORIZONTAL,
+                             VERTICAL_ALIGNMENT as VERTICAL,
+                             CENTER_ALIGNMENT as CENTER)
 from Models.textrect import TextRect
 from Shared.translations import t, get_font
 
@@ -26,6 +29,7 @@ class LiveScoreBoard:
             left_name:str|None=None, 
             right_name:str|None=None
             ) -> None:
+        
         """
         Initialize the live scoreboard
 
@@ -46,8 +50,8 @@ class LiveScoreBoard:
         self.right_name = right_name or t("player_2")
         self.x = x
         self.y = y
-        self.left_color = left_color
-        self.right_color = right_color
+        self.left_color = pygame.Color(left_color)
+        self.right_color = pygame.Color(right_color)
         self.font = pygame.font.Font(None,font_size)
         self.name_font = pygame.font.Font(None, 32)
         self.past_ms = 0
@@ -94,10 +98,34 @@ class LiveScoreBoard:
         Args:
             screen(pygame.Surface): The surface on which to draw the the score.
         """
-        TextRect.draw_centered_text(screen, (self.x - 100, self.y), str(self.left), self.font, self.left_color)
-        TextRect.draw_centered_text(screen, (self.x + 100, self.y), str(self.right), self.font, self.right_color)
-        TextRect.draw_centered_text(screen, (self.x - 100, self.y + 45), self.left_name, get_font(32), self.left_color)
-        TextRect.draw_centered_text(screen, (self.x + 100, self.y + 45), self.right_name, get_font(32), self.right_color)
+        left_score = TextRect(
+            self.x - 200, self.y - 40, 200, 80,
+            str(self.left), self.left_color, pygame.Color(0, 0, 0, 0),
+            self.font, VERTICAL[CENTER], HORIZONTAL[CENTER]
+        )
+
+        right_score = TextRect(
+            self.x, self.y - 40, 200, 80,
+            str(self.right), self.right_color, pygame.Color(0, 0, 0, 0),
+            self.font, VERTICAL[CENTER], HORIZONTAL[CENTER]
+        )
+
+        left_name = TextRect(
+            self.x - 200, self.y + 25, 200, 40,
+            self.left_name, self.left_color, pygame.Color(0, 0, 0, 0),
+            get_font(32), VERTICAL[CENTER], HORIZONTAL[CENTER]
+        )
+
+        right_name = TextRect(
+            self.x, self.y + 25, 200, 40,
+            self.right_name, self.right_color, pygame.Color(0, 0, 0, 0),
+            get_font(32), VERTICAL[CENTER], HORIZONTAL[CENTER]
+        )
+
+        left_score.draw(screen)
+        right_score.draw(screen)
+        left_name.draw(screen)
+        right_name.draw(screen)
 
     def draw_time(self,screen: pygame.Surface) -> None:
         """
@@ -108,7 +136,14 @@ class LiveScoreBoard:
         """
         seconds = self.past_ms // 1000
         time_str = (f"{seconds // 60:02}:{seconds % 60:02}")
-        TextRect.draw_centered_text(screen, (self.x, self.y), time_str, self.font, self.left_color)
+
+        timer_rect = TextRect(
+            self.x - 100, self.y - 40, 200, 80,
+            time_str, self.left_color, pygame.Color(0, 0, 0, 0),
+            self.font, VERTICAL[CENTER], HORIZONTAL[CENTER]
+        )
+
+        timer_rect.draw(screen)
 
 
     def draw(self,screen:pygame.Surface) -> None:
@@ -185,6 +220,7 @@ class InputBox:
             text:str="", 
             max_length:int=12
             ) -> None:
+
         """
         Initialize input box
 
@@ -200,10 +236,12 @@ class InputBox:
             max_length(int): Maximum number of characters allowed, default 12
 
         """
+
+
         self.rect = pygame.Rect(left, top, width, height)
         self.font = font
-        self.bg_color = bg_color
-        self.txt_color = txt_color
+        self.bg_color = pygame.Color(bg_color)
+        self.txt_color = pygame.Color(txt_color)
         self.text = text
         self.max_length = max_length
         self.active = False
@@ -233,7 +271,14 @@ class InputBox:
         pygame.draw.rect(surface, self.bg_color, self.rect)
         border = border_color if self.active else (120, 120, 120)
         pygame.draw.rect(surface, border, self.rect, 2, border_radius=10)
-        TextRect.draw_text_in(surface, self.rect, self.text, get_font(36), self.txt_color, (0, 0, 0, 0))
+
+        text_rect = TextRect(
+            self.rect.left, self.rect.top, self.rect.width, self.rect.height,
+            self.text, self.txt_color, pygame.Color(0, 0, 0, 0),
+            self.font, VERTICAL[CENTER], HORIZONTAL[CENTER]
+        )
+
+        text_rect.draw(surface)
         
 def run_name_screen(screen:pygame.Surface, clock: pygame.time.Clock, boxes:list[InputBox], is_single_player:bool=False) -> tuple[str, str]:
     """
@@ -262,7 +307,16 @@ def run_name_screen(screen:pygame.Surface, clock: pygame.time.Clock, boxes:list[
             for box in boxes:
                 box.handle_event(event)
         screen.fill(window_bg)
-        TextRect.draw_centered_text(screen, (screen.get_width() // 2, 150), t("enter_names"), get_font(48), (255, 255, 255))
+
+        title_rect = TextRect(
+            screen.get_width() // 2 - 250, 120, 500, 60,
+            t("enter_names"), pygame.Color(255, 255, 255),
+            pygame.Color(0, 0, 0, 0), get_font(48),
+            VERTICAL[CENTER], HORIZONTAL[CENTER]
+        )
+
+        title_rect.draw(screen)
+
         for box in boxes:
             box.draw(screen)
         pygame.display.flip()

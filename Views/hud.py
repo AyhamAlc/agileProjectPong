@@ -2,26 +2,53 @@
 #Now it has pause and quit buttons. 
 
 import pygame
-from Shared.settings import COLORS, WIDTH, HEIGHT
+from Shared.settings import COLORS
 from Shared.translations import t, get_font
 
 from Views.card import ModalCard, NotificationCard, QuestionCard
 
 from Models.textrect import TextRect
 from Shared.sfx import sfx
+from Shared.settings import CENTER_ALIGNMENT as CENTER
+from Shared.settings import HORIZONTAL_ALIGNMENT as HORIZONTAL
+from Shared.settings import VERTICAL_ALIGNMENT as VERTICAL
 
 class HUD:
     #The HUD includes pause, quit and pause reminder after pressing pause. It also prompts the user to press spacebar to serve. 
     def __init__(self, screen):
         self.screen = screen
-        #font basic 
-        self.font = pygame.font.SysFont(None, 28, bold=True) #used for button > sign
-        self.font_big = pygame.font.SysFont(None, 72, bold=True) #used for text 
-        self.font_sub = pygame.font.SysFont(None,32)
-        #button size
-        self.pause_rect = pygame.Rect(1140, 20, 50, 40)
-        self.exit_rect = pygame.Rect(1205, 20, 50, 40)
-        #pop up cards 
+
+        # Fonts
+        self.font = pygame.font.SysFont(None, 28, bold=True)
+        self.font_sub = pygame.font.SysFont(None, 32)
+
+        # Pause button
+        symbol = "||"
+
+        self.pause_rect = TextRect(
+            1140, 20, 50, 40,
+            symbol,
+            pygame.Color(COLORS["mint"]),
+            pygame.Color(COLORS["btc_sec"]),
+            self.font,
+            VERTICAL[CENTER],
+            HORIZONTAL[CENTER]
+        )
+
+        # Exit button
+        self.exit_rect = TextRect(
+            1205, 20, 50, 40,
+            "X",
+            pygame.Color((220, 80, 80)),
+            pygame.Color(COLORS["btc_sec"]),
+            self.font,
+            VERTICAL[CENTER],
+            HORIZONTAL[CENTER]
+        )
+        #pop up card 
+
+         
+
         self.modal_card = ModalCard(screen, width=420, height=200, overlay=215)
         self.notification = NotificationCard(screen)
 
@@ -59,30 +86,90 @@ class HUD:
         self.question_card.hide()
 
     #buttons 
-    def draw(self,is_paused=False):
-        #draw pause buttons
-        pygame.draw.rect(self.screen,COLORS["btc_sec"], self.pause_rect,border_radius=8)
-        pygame.draw.rect(self.screen, COLORS["mint"],self.pause_rect,width=2,border_radius=8)
+    def draw(self, is_paused=False):
 
+        # Update pause symbol
         symbol = ">" if is_paused else "||"
-        txt_pause = self.font.render(symbol, True, COLORS["mint"])
-        self.screen.blit(txt_pause,txt_pause.get_rect(center=self.pause_rect.center))
+        self.pause_rect.text = symbol
 
-        #draw exit buttons
-        pygame.draw.rect(self.screen, COLORS["btc_sec"], self.exit_rect, border_radius=8)
-        pygame.draw.rect(self.screen,(220,80,80), self.exit_rect,width=2,border_radius=8)
-        TextRect.draw_text_in(self.screen, self.exit_rect, "X", self.font, (220,80,80), (0, 0, 0, 0))
-        #reminder after pressing pause button
+        # Draw pause button background and text
+        self.pause_rect.draw(self.screen)
+
+        # Draw pause button border
+        pygame.draw.rect(
+            self.screen,
+            COLORS["mint"],
+            self.pause_rect,
+            width=2,
+            border_radius=8
+        )
+
+        # Draw exit button background and text
+        self.exit_rect.draw(self.screen)
+
+        # Draw exit button border
+        pygame.draw.rect(
+            self.screen,
+            (220, 80, 80),
+            self.exit_rect,
+            width=2,
+            border_radius=8
+        )
+
+        # Pause reminder
         if is_paused:
             self.modal_card.draw(self.screen)
+
             center_x = self.modal_card.card_rect.centerx
             card_top = self.modal_card.card_rect.top
             max_width = self.modal_card.card_rect.width - 40
+
             title_size = 72
+
             while get_font(title_size, bold=True).size(t("paused"))[0] > max_width:
                 title_size -= 4
-            TextRect.draw_centered_text(self.screen, (center_x, card_top + 60), t("paused"), get_font(title_size, bold=True), COLORS["mint"])  # was self.font_big
-            TextRect.draw_centered_text(self.screen, (center_x, card_top + 120), t("click_esc"), get_font(32), COLORS["text_light"])  # was self.font_sub
+
+
+            # Paused title
+            paused_font = get_font(title_size, bold=True)
+            paused_width, paused_height = paused_font.size(t("paused"))
+
+            paused_text = TextRect(
+                center_x - paused_width // 2,
+                card_top + 60 - paused_height // 2,
+                paused_width,
+                paused_height,
+                t("paused"),
+                pygame.Color(COLORS["mint"]),
+                pygame.Color(0, 0, 0, 0),
+                paused_font,
+                VERTICAL[CENTER],
+                HORIZONTAL[CENTER]
+            )
+
+            paused_text.draw(self.screen)
+
+            # Click ESC reminder
+            reminder_text = t("click_esc")
+            reminder_width, reminder_height = self.font_sub.size(reminder_text)
+
+            reminder = TextRect(
+                center_x - reminder_width // 2,
+                card_top + 120 - reminder_height // 2,
+                reminder_width,
+                reminder_height,
+                reminder_text,
+                pygame.Color(COLORS["text_light"]),
+                pygame.Color(0, 0, 0, 0),
+                self.font_sub,
+                VERTICAL[CENTER],
+                HORIZONTAL[CENTER]
+            )
+
+            reminder.draw(self.screen)
+
+            
+            
         else:
 
             self.notification.draw()  
@@ -91,4 +178,5 @@ class HUD:
             self.question_card.draw()  
 
    
+
 

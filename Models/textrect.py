@@ -375,7 +375,7 @@ class TextRect(pygame.Rect):
 
         # Draw the background rect if the alpha is greater than 0 (transparent)
         if self.bg_color.a > 0:
-            pygame.draw.rect(surface, self.bg_color, self)
+            pygame.draw.rect(surface, self.bg_color, self, border_radius = 8)
 
         line_height = self.font.get_linesize()
         line_surfaces = [self.font.render(line, True, self.text_color) for line in text_lines]

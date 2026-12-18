@@ -13,6 +13,10 @@ from Shared.settings import COLORS
 from Views.card import ModalCard
 from Models.textrect import TextRect
 from Shared.translations import t, get_font
+from Shared.settings import LEFT_ALIGNMENT as LEFT
+from Shared.settings import CENTER_ALIGNMENT as CENTER
+from Shared.settings import HORIZONTAL_ALIGNMENT as HORIZONTAL
+from Shared.settings import VERTICAL_ALIGNMENT as VERTICAL
 
 
 class InstructionsScreen(ModalCard):
@@ -39,8 +43,19 @@ class InstructionsScreen(ModalCard):
         self.font_body = get_font(22)
         self.font_button = get_font(24, bold=True)
 
-        self.button_return = pygame.Rect(
-            self.card_rect.centerx - 210, self.card_rect.bottom - 66, 420, 46
+        button_text = "Return to Menu" if self.mode in (None, "menu") else "Start Game"
+
+        self.button_return = TextRect(
+            self.card_rect.centerx - 210,
+            self.card_rect.bottom - 66,
+            420,
+            46,
+            button_text,
+            pygame.Color(COLORS["text_dark"]),
+            pygame.Color(COLORS["mint"]),
+            self.font_button,
+            VERTICAL[CENTER],
+            HORIZONTAL[CENTER]
         )
 
         self.single_player_lines = [
@@ -67,34 +82,66 @@ class InstructionsScreen(ModalCard):
     def draw(self):
 
         super().draw(self.screen)
+
         """
         Top badge:
         a badge at the top of the instructions card with the text "How to Play.
         """
-        badge_rect = pygame.Rect(0, 0, 200, 26)
-        badge_rect.center = (self.card_rect.centerx, self.card_rect.top + 32)
-        pygame.draw.rect(self.screen, COLORS["mint"], badge_rect, width=1, border_radius=13)
-        TextRect.draw_text_in(
-            self.screen, badge_rect, t("how_to_play"), self.font_badge, COLORS["mint"], COLORS["card_bg"]
+
+        badge_rect = TextRect(
+            self.card_rect.centerx - 100,
+            self.card_rect.top + 19,
+            200,
+            26,
+            t("how_to_play"),
+            pygame.Color(COLORS["mint"]),
+            pygame.Color(COLORS["card_bg"]),
+            self.font_badge,
+            VERTICAL[CENTER],
+            HORIZONTAL[CENTER]
         )
 
-        """
-        Title & subtitle    
-        """
-        TextRect.draw_centered_text(
+        badge_rect.draw(self.screen)
+
+        pygame.draw.rect(
             self.screen,
-            (self.card_rect.centerx, self.card_rect.top + 75),
+            COLORS["mint"],
+            badge_rect,
+            width=1,
+            border_radius=13
+        )
+
+        # Title
+        title_rect = TextRect(
+            self.card_rect.left + 48,
+            self.card_rect.top + 55,
+            self.card_rect.width - 96,
+            40,
             t("instructions"),
+            pygame.Color(COLORS["text_light"]),
+            pygame.Color(0, 0, 0, 0),
             self.font_title,
-            COLORS["text_light"],
+            VERTICAL[CENTER],
+            HORIZONTAL[CENTER]
         )
-        TextRect.draw_centered_text(
-            self.screen,
-            (self.card_rect.centerx, self.card_rect.top + 105),
+
+        title_rect.draw(self.screen)
+
+        # Subtitle
+        subtitle_rect = TextRect(
+            self.card_rect.left + 48,
+            self.card_rect.top + 94,
+            self.card_rect.width - 96,
+            22,
             t("instructions_sub"),
+            pygame.Color(COLORS["text_muted"]),
+            pygame.Color(0, 0, 0, 0),
             self.font_sub,
-            COLORS["text_muted"],
+            VERTICAL[CENTER],
+            HORIZONTAL[CENTER]
         )
+
+        subtitle_rect.draw(self.screen)
 
         left_margin = self.card_rect.left + 48
         content_width = self.card_rect.width - 96
@@ -107,107 +154,133 @@ class InstructionsScreen(ModalCard):
             content_width: the width of the text content area
             y: the current y-coordinate for drawing text content    
         """
-        
-        if self.mode in [None, "menu", "single"]:
-            header_sp = pygame.Rect(left_margin, y, content_width, 28)
 
-            TextRect.draw_text_in(
-                self.screen,
-                header_sp,
+
+        # Single Player Section
+        if self.mode in [None, "menu", "single"]:
+
+            header_sp = TextRect(
+                left_margin,
+                y,
+                content_width,
+                28,
                 t("single_player_section"),
+                pygame.Color(COLORS["blueviolet"]),
+                pygame.Color(0, 0, 0, 0),
                 self.font_section,
-                COLORS["blueviolet"],
-                (0, 0, 0, 0),
-                horizontal="left",
+                VERTICAL[CENTER],
+                HORIZONTAL[LEFT]
             )
+
+            header_sp.draw(self.screen)
             y += 32
 
             for line in self.single_player_lines:
-                line_rect = pygame.Rect(left_margin + 12, y, content_width - 12, 26)
-                TextRect.draw_text_in(
-                    self.screen,
-                    line_rect,
+
+                line_rect = TextRect(
+                    left_margin + 12,
+                    y,
+                    content_width - 12,
+                    26,
                     f"• {line}",
+                    pygame.Color(COLORS["text_light"]),
+                    pygame.Color(0, 0, 0, 0),
                     self.font_body,
-                    COLORS["text_light"],
-                    (0, 0, 0, 0),
-                    horizontal="left",
+                    VERTICAL[CENTER],
+                    HORIZONTAL[LEFT]
                 )
-                y += 28    
+
+                line_rect.draw(self.screen)
+                y += 22
 
         # Divider
         if self.mode in ["menu", None]:
+
             y += 10
+
             pygame.draw.line(
                 self.screen,
                 COLORS["card_border"],
                 (left_margin, y),
                 (self.card_rect.right - 48, y),
-                1,  
+                1,
             )
+            
+            """
+            Two Player Section
+            args:
+                left_margin: the left margin of the text content area
+                content_width: the width of the text content area
+                y: the current y-coordinate for drawing text content
+            """
+
+
             y += 18
 
-        """
-        Two Player Section
-        args:
-            left_margin: the left margin of the text content area
-            content_width: the width of the text content area
-            y: the current y-coordinate for drawing text content
-        """
-       
+        # Two Player Section
         if self.mode in [None, "menu", "double"]:
-            header_tp = pygame.Rect(left_margin, y, content_width, 28)
-            TextRect.draw_text_in(
-                self.screen,
-                header_tp,
+
+            header_tp = TextRect(
+                left_margin,
+                y,
+                content_width,
+                28,
                 t("two_player_section"),
+                pygame.Color(COLORS["blueviolet"]),
+                pygame.Color(0, 0, 0, 0),
                 self.font_section,
-                COLORS["blueviolet"],
-                (0, 0, 0, 0),
-                horizontal="left",
+                VERTICAL[CENTER],
+                HORIZONTAL[LEFT]
             )
+
+            header_tp.draw(self.screen)
             y += 32
 
             for line in self.two_player_lines:
-                line_rect = pygame.Rect(left_margin + 12, y, content_width - 12, 26)
-                TextRect.draw_text_in(
-                    self.screen,
-                    line_rect,
+
+                line_rect = TextRect(
+                    left_margin + 12,
+                    y,
+                    content_width - 12,
+                    26,
                     f"• {line}",
+                    pygame.Color(COLORS["text_light"]),
+                    pygame.Color(0, 0, 0, 0),
                     self.font_body,
-                    COLORS["text_light"],
-                    (0, 0, 0, 0),
-                    horizontal="left",
+                    VERTICAL[CENTER],
+                    HORIZONTAL[LEFT]
                 )
-                y += 28
+
+                line_rect.draw(self.screen)
+                y += 22
 
             for line in self.power_up_lines:
-                line_rect = pygame.Rect(left_margin + 12, y, content_width - 12, 26)
-                TextRect.draw_text_in(
-                    self.screen, line_rect, f"• {line}",
-                    self.font_body, COLORS["text_light"], (0, 0, 0, 0),
-                    horizontal="left",
-                )
-                y += 28
-        
 
+                line_rect = TextRect(
+                    left_margin + 12,
+                    y,
+                    content_width - 12,
+                    26,
+                    f"• {line}",
+                    pygame.Color(COLORS["text_light"]),
+                    pygame.Color(0, 0, 0, 0),
+                    self.font_body,
+                    VERTICAL[CENTER],
+                    HORIZONTAL[LEFT]
+                )
+
+                line_rect.draw(self.screen)
+                y += 22
+
+        # Return Button
         """
         Return Button
         args:
             button_text: the text to display on the return button, which changes based on the mode
         """
-        button_text = "Return to Menu" if self.mode in (None, "menu") else "Start Game"
 
-        pygame.draw.rect(self.screen, COLORS["mint"], self.button_return, border_radius=8)
-        TextRect.draw_text_in(
-            self.screen,
-            self.button_return,
-            button_text,
-            self.font_button,
-            COLORS["text_dark"],
-            (0, 0, 0, 0),
-        )
-
+        self.button_return.draw(self.screen)
+    
     def run(self):
         running = True
         while running: 

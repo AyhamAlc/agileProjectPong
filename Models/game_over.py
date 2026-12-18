@@ -4,7 +4,7 @@ from Shared.settings import (COLORS, HORIZONTAL_ALIGNMENT as HORIZONTAL
 import pygame
 from Models.textrect import TextRect
 from Shared.translations import t, get_font
-from Shared.sfx import SFX, sfx
+from Shared.sfx import sfx
 
 class GameOverScreen:
     """
@@ -37,10 +37,6 @@ class GameOverScreen:
         # Safe Font initialization
         if not pygame.font.get_init():
             pygame.font.init()
-        
-        self.font_title = pygame.font.SysFont(None, 40, bold=True)
-        self.font_normal = pygame.font.SysFont(None, 22)
-        self.font_small = pygame.font.SysFont(None, 18)
 
        #create a dark, semi-transparent overlay to cover the game when it shows up by SRCALPHA
         self.overlay = pygame.Surface((1280,720), pygame.SRCALPHA)
@@ -108,155 +104,216 @@ class GameOverScreen:
         pygame.draw.rect(self.screen, COLORS["card_bg"], self.card_rect,border_radius=16)
         pygame.draw.rect(self.screen, COLORS["card_border"], self.card_rect, width=2, border_radius=16)
 
-        #draw the top badge("Game Over")
-        badge_rect = pygame.Rect(0,0,240,26)
-        badge_rect.center = (self.card_rect.centerx,self.card_rect.top + 32)
-        pygame.draw.rect(self.screen, COLORS["mint"], badge_rect, width=1, border_radius=12)
-
-        TextRect.draw_text_in(
-            self.screen,
-            badge_rect,
+        # Draw the top badge ("Game Over")
+        badge_rect = TextRect(
+            self.card_rect.centerx - 120,
+            self.card_rect.top + 19,
+            240,
+            26,
             t("game_over"),
+            pygame.Color(COLORS["mint"]),
+            pygame.Color(COLORS["card_bg"]),
             get_font(18),
-            COLORS["mint"],
-            COLORS["card_bg"],
+            VERTICAL[CENTER],
+            HORIZONTAL[CENTER]
         )
 
+        badge_rect.draw(self.screen)
+
+        pygame.draw.rect(
+            self.screen,
+            COLORS["mint"],
+            badge_rect,
+            width=1,
+            border_radius=12
+        )
         #draw the title
         title_str = t("winner_title", name=self.winner_name)
         if self.is_single_player:
             title_str = t("missed_ball")
-        title_rect = get_font(40, bold=True).render(title_str, True, COLORS["text_light"]).get_rect(  # was self.font_title
-            center=(self.card_rect.centerx, self.card_rect.top + 80))
-        TextRect.draw_text_in(
-            self.screen,
-            title_rect,
+        title_font = get_font(40, bold=True)
+        title_width, title_height = title_font.size(title_str)
+
+        title_rect = TextRect(
+            self.card_rect.centerx - title_width // 2,
+            self.card_rect.top + 80 - title_height // 2,
+            title_width,
+            title_height,
             title_str,
-            get_font(40, bold=True),
-            COLORS["text_light"],
-            COLORS["card_bg"],
+            pygame.Color(COLORS["text_light"]),
+            pygame.Color(0, 0, 0, 0),
+            title_font,
+            VERTICAL[CENTER],
+            HORIZONTAL[CENTER]
         )
 
-        # draw the winner text
+        title_rect.draw(self.screen)
+
+        # Draw the winner text
         winner_str = t("winner_message", name=self.winner_name)
+
         if self.is_single_player:
             winner_str = t("survived_time", seconds=self.time_ms // 1000)
-        winner_rect = get_font(22).render(winner_str, True, COLORS["mint"]).get_rect(  # was self.font_normal
-            center=(self.card_rect.centerx, self.card_rect.top + 120))
-        TextRect.draw_text_in(
-            self.screen,
-            winner_rect,
+
+        winner_font = get_font(22)
+        winner_width, winner_height = winner_font.size(winner_str)
+
+        winner_rect = TextRect(
+            self.card_rect.centerx - winner_width // 2,
+            self.card_rect.top + 120 - winner_height // 2,
+            winner_width,
+            winner_height,
             winner_str,
-            get_font(22),
-            COLORS["mint"],
-            COLORS["card_bg"],
+            pygame.Color(COLORS["mint"]),
+            pygame.Color(0, 0, 0, 0),
+            winner_font,
+            VERTICAL[CENTER],
+            HORIZONTAL[CENTER]
         )
+
+        winner_rect.draw(self.screen)
 
         #final score in 2p mode
         if not self.is_single_player:
             score_str = f"{self.names['left']} {self.score['left']} - {self.score['right']} {self.names['right']}"
-            TextRect.draw_text_in(
-                self.screen,
-                pygame.Rect(self.card_rect.left + 4, self.card_rect.top + 145, self.card_rect.width - 8, 34),
+            score_rect = TextRect(
+                self.card_rect.left + 4,
+                self.card_rect.top + 145,
+                self.card_rect.width - 8,
+                34,
                 score_str,
-                get_font(30,bold=True),
-                COLORS["text_light"],
-                COLORS["card_bg"],
+                pygame.Color(COLORS["text_light"]),
+                pygame.Color(0, 0, 0, 0),
+                get_font(30, bold=True),
+                VERTICAL[CENTER],
+                HORIZONTAL[CENTER]
             )
+
+            score_rect.draw(self.screen)
 
         #best rally in 2p mode
         if not self.is_single_player:
-            TextRect.draw_text_in(
-                self.screen,
-                pygame.Rect(self.card_rect.left, self.card_rect.top + 188, self.card_rect.width - 8, 26),
+            best_rally_rect = TextRect(
+                self.card_rect.left,
+                self.card_rect.top + 188,
+                self.card_rect.width - 8,
+                26,
                 t("best_rally", count=self.best_rally),
+                pygame.Color(COLORS["mint"]),
+                pygame.Color(0, 0, 0, 0),
                 get_font(22),
-                COLORS["mint"],
-                COLORS["card_bg"],
+                VERTICAL[CENTER],
+                HORIZONTAL[CENTER]
             )
+
+            best_rally_rect.draw(self.screen)
 
         #random questions to ask in the box
         if self.question:
             pygame.draw.rect(self.screen, COLORS["btc_sec"], self.question_rect, border_radius=10)
             pygame.draw.rect(self.screen, COLORS["mint"], self.question_rect, width=1, border_radius=10)
-            TextRect.draw_centered_text(
-                self.screen,
-                (self.question_rect.centerx, self.question_rect.top + 22),
-                t("question_title"),
-                get_font(18, bold=True),
-                COLORS["text_muted"],
-                COLORS["btc_sec"],
+            question_title_font = get_font(18, bold=True)
+            question_title = t("question_title")
+            question_title_width, question_title_height = question_title_font.size(question_title)
+
+            question_title_rect = TextRect(
+                self.question_rect.centerx - question_title_width // 2,
+                self.question_rect.top + 22 - question_title_height // 2,
+                question_title_width,
+                question_title_height,
+                question_title,
+                pygame.Color(COLORS["text_muted"]),
+                pygame.Color(0, 0, 0, 0),
+                question_title_font,
+                VERTICAL[CENTER],
+                HORIZONTAL[CENTER]
             )
+
+            question_title_rect.draw(self.screen)
         #wrap long text into two more lines
-        question_font = get_font(28, bold=True)
-        
-        wrapper = TextRect(
-            left=self.question_rect.left,
-            top=self.question_rect.top + 28,
-            width=self.question_rect.width,
-            height=self.question_rect.height - 28,
-            text=self.question,
-            text_color=pygame.Color(COLORS["text_light"]),
-            bg_color=pygame.Color(0, 0, 0, 0),  # Transparent background for the text (to keep the rounded corners of the button visible)
-            font=question_font,
-            vertical_alignment=VERTICAL[CENTER],
-            horizontal_alignment=HORIZONTAL[CENTER],
-            wrap_text=True,
-            padding=(0,20,0,20),
-        )
-        lines = wrapper.text_lines
-        line_height = question_font.get_linesize()
-        y = self.question_rect.top + 80 - (len(lines) - 1) * line_height // 2
-        for line in lines:
-            TextRect.draw_centered_text(
-                self.screen,
-                (self.question_rect.centerx, y),
-                line,
+            question_font = get_font(28, bold=True)
+
+            question_text = TextRect(
+                self.question_rect.left,
+                self.question_rect.top + 28,
+                self.question_rect.width,
+                self.question_rect.height - 28,
+                self.question,
+                pygame.Color(COLORS["text_light"]),
+                pygame.Color(0, 0, 0, 0),
                 question_font,
-                COLORS["text_light"],
+                VERTICAL[CENTER],
+                HORIZONTAL[CENTER],
+                wrap_text=True,
+                padding=(0, 20, 0, 20)
             )
-            y += line_height
+
+            question_text.draw(self.screen)
 
         mouse_pos = pygame.mouse.get_pos()
-
-        #replay button 
-        #if mouse is inside the button area, change the color to hover color
+        # Replay button background
         is_replay_hover = self.replay_rect.collidepoint(mouse_pos)
         replay_bg = COLORS["mint_hover"] if is_replay_hover else COLORS["mint"]
         pygame.draw.rect(self.screen, replay_bg, self.replay_rect, border_radius=8)
-        TextRect.draw_text_in(
-            self.screen,
-            self.replay_rect,
-            t("replay"),
-            get_font(22),
-            COLORS["text_dark"],
-            (0, 0, 0, 0)  # Transparent background for the text (to keep the rounded corners of the button visible)
-        )
 
-        #main menu button 
+        # Main menu button background
         is_menu_hover = self.menu_rect.collidepoint(mouse_pos)
         menu_bg = COLORS["btc_hover"] if is_menu_hover else COLORS["btc_sec"]
         pygame.draw.rect(self.screen, menu_bg, self.menu_rect, border_radius=8)
         pygame.draw.rect(self.screen, COLORS["btc_border"], self.menu_rect, width=1, border_radius=8)
-        TextRect.draw_text_in(
-            self.screen,
-            self.menu_rect,
-            t("main_menu"),
-            get_font(22),
-            COLORS["text_light"],
-            (0, 0, 0, 0)  # Transparent background for the text (to keep the rounded corners of the button visible),
-        )
 
-        #quit button
+        # Quit button background
         is_quit_hover = self.quit_rect.collidepoint(mouse_pos)
         quit_bg = COLORS["btc_hover"] if is_quit_hover else COLORS["btc_sec"]
         pygame.draw.rect(self.screen, quit_bg, self.quit_rect, border_radius=8)
         pygame.draw.rect(self.screen, COLORS["btc_border"], self.quit_rect, width=1, border_radius=8)
-        TextRect.draw_text_in(
-            self.screen,
-            self.quit_rect,
-            t("quit"),
+
+        #replay button 
+        #if mouse is inside the button area, change the color to hover color
+        replay_text = TextRect(
+            self.replay_rect.left,
+            self.replay_rect.top,
+            self.replay_rect.width,
+            self.replay_rect.height,
+            t("replay"),
+            pygame.Color(COLORS["text_dark"]),
+            pygame.Color(0, 0, 0, 0),
             get_font(22),
-            COLORS["text_light"],
-            (0, 0, 0, 0)  # Transparent background for the text (to keep the rounded corners of the button visible)
+            VERTICAL[CENTER],
+            HORIZONTAL[CENTER]
         )
+
+        replay_text.draw(self.screen)
+        
+
+        #main menu button 
+        menu_text = TextRect(
+            self.menu_rect.left,
+            self.menu_rect.top,
+            self.menu_rect.width,
+            self.menu_rect.height,
+            t("main_menu"),
+            pygame.Color(COLORS["text_light"]),
+            pygame.Color(0, 0, 0, 0),
+            get_font(22),
+            VERTICAL[CENTER],
+            HORIZONTAL[CENTER]
+        )
+
+        menu_text.draw(self.screen)
+
+        #quit button
+        quit_text = TextRect(
+            self.quit_rect.left,
+            self.quit_rect.top,
+            self.quit_rect.width,
+            self.quit_rect.height,
+            t("quit"),
+            pygame.Color(COLORS["text_light"]),
+            pygame.Color(0, 0, 0, 0),
+            get_font(22),
+            VERTICAL[CENTER],
+            HORIZONTAL[CENTER]
+        )
+
+        quit_text.draw(self.screen)
