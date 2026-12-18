@@ -1,6 +1,7 @@
 import random
 import os
 import math
+import pygame
 
 SPRITES_DIR = os.path.join(
     os.path.dirname(__file__), "..", "Data", "sprites"
@@ -29,12 +30,12 @@ def random_power_up():
     if number == 1:
         return PaddleIncrementPowerUp()
     elif number == 2:
-        return PaddleIncrementPowerUp()  # TODO: PaddleDecrementPowerUp()
+        return PaddleDecrementPowerUp()
     else:
         return BallSizeDecreasePowerUp()  
 
 class PowerUpSpawner:
-    def __init__(self, min_ms=5000, max_ms=15000, max_on_field=1):
+    def __init__(self, min_ms=15000, max_ms=20000, max_on_field=1):
         self.min_ms = min_ms
         self.max_ms = max_ms
         self.max_on_field = max_on_field
@@ -54,6 +55,7 @@ class PowerUpSpawner:
         return False
 
 class PaddleIncrementPowerUp:
+    targets_opponent = False  # This power-up affects the paddle that hits it, not the opponent's paddle
     def __init__(self, image = PADDLE_INCREASE_IMAGE, size=(100, 100)):
         self.image = pygame.image.load(image).convert_alpha()
         self.image = pygame.transform.smoothscale(self.image, size)
@@ -61,7 +63,7 @@ class PaddleIncrementPowerUp:
 
         self.active = False
         self.timer = 0
-        self.duration = 5000  # 5 seconds  #TODO determine how long the power-up must work
+        self.duration = 10000  # 10 seconds  #TODO determine how long the power-up must work
 
         self.paddle = None
         self.original_height = None
@@ -95,10 +97,51 @@ class PaddleIncrementPowerUp:
         self.paddle.rect.height = height
         self.paddle.rect.center = center
 
-import math
-import pygame
+class PaddleDecrementPowerUp:
+    targets_opponent = True
+    def __init__(self, image = PADDLE_DECREASE_IMAGE, size=(100, 100)):
+        self.image = pygame.image.load(image).convert_alpha()
+        self.image = pygame.transform.smoothscale(self.image, size)
+        self.rect = self.image.get_rect()
+
+        self.active = False
+        self.timer = 0
+        self.duration = 10000  # 10 seconds  #TODO determine how long the power-up must work
+
+        self.paddle = None
+        self.original_height = None
+
+    # PaddleDecrementPowerUp
+    def activate(self, paddles, ball, side):
+        self.deactivate()
+        self.paddle = paddles[side]
+        self.original_height = self.paddle.rect.height
+        self._set_height(int(self.original_height * 0.7))
+        self.active = True
+        self.timer = 0
+
+    def on_paddle_hit(self,hit_side):
+        pass
+
+    def update(self, dt):
+        if not self.active:
+            return
+        self.timer += dt
+        if self.timer >= self.duration:
+            self.deactivate()
+
+    def deactivate(self):
+        if self.active:
+            self._set_height(self.original_height)
+            self.active = False
+
+    def _set_height(self, height):
+        center = self.paddle.rect.center
+        self.paddle.rect.height = height
+        self.paddle.rect.center = center
 
 class BallSizeDecreasePowerUp:
+    targets_opponent = False  # This power-up affects the ball, not the opponent's paddle
     def __init__(self, image= BALL_SIZE_DECREASE_IMAGE, size=(100, 100)):
         self.image = pygame.image.load(image).convert_alpha()
         self.image = pygame.transform.smoothscale(self.image, size)
@@ -106,7 +149,7 @@ class BallSizeDecreasePowerUp:
 
         self.active = False
         self.factor = 0.5      
-        self.max_hits = 2      
+        self.max_hits = 5      
 
         self.ball = None
         self.side = None      

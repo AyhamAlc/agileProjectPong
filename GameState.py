@@ -419,14 +419,10 @@ class GameState:
         else:
             self.game_ball.ball_movement()
             hit_side = Collision.collision_detection(self.game_ball, self.game_paddles)
-            if hit_side is not None and self.current_effect is not None:
-                self.current_effect.on_paddle_hit(hit_side)
-            #was the ball moving left before the paddle check
-            was_moving_left = 90 < self.game_ball.direction % 360 < 270
-            Collision.collision_detection(self.game_ball, self.game_paddles)
-            #if the direction flipped, the ball hit a paddle 
-            if was_moving_left != (90 < self.game_ball.direction % 360 < 270):
+            if hit_side is not None:
                 self.rally.hit()
+                if self.current_effect is not None:
+                    self.current_effect.on_paddle_hit(hit_side)
             Collision.wall_collision_detection(self.game_ball, self.game_field)
             Collision.third_wall_collision_detection(
                 self.game_ball,
@@ -446,7 +442,10 @@ class GameState:
                 hitter = Collision.gadget_collision_detection(self.game_ball, item.rect)
                 if hitter is not None:
                     self.active_power_ups.remove(item)
-                    side = "left" if hitter == "player1" else "right"
+                    if item.targets_opponent:
+                        side = "right" if hitter == "player1" else "left"
+                    else:
+                        side = "left" if hitter == "player1" else "right"
                     if self.current_effect is not None:
                         self.current_effect.deactivate()  # end the old one first
                     item.activate(self.game_paddles, self.game_ball, side)
