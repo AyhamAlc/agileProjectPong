@@ -5,4 +5,5 @@ __pycache__/
 Data/*
 !Data/high_score.sample.json
 !Data/sounds
+!Data/sprites
 test_scores.py
