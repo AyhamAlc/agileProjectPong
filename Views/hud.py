@@ -4,7 +4,9 @@
 import pygame
 from Shared.settings import COLORS, WIDTH, HEIGHT
 from Shared.translations import t, get_font
+
 from Views.card import ModalCard, NotificationCard, QuestionCard
+
 from Models.textrect import TextRect
 from Shared.sfx import sfx
 
@@ -22,7 +24,9 @@ class HUD:
         #pop up cards 
         self.modal_card = ModalCard(screen, width=420, height=200, overlay=215)
         self.notification = NotificationCard(screen)
+
         self.question_card = QuestionCard(screen)
+
     #handle mouse 
     def handle_events(self, event):
         mouse_pos = pygame.mouse.get_pos()
@@ -39,7 +43,7 @@ class HUD:
                 sfx.play_sound(sfx.click)
                 return "pause"
         return None
-    
+
     # notification card
     def show_notification(self, message):
         self.notification.show(message)
@@ -80,7 +84,11 @@ class HUD:
             TextRect.draw_centered_text(self.screen, (center_x, card_top + 60), t("paused"), get_font(title_size, bold=True), COLORS["mint"])  # was self.font_big
             TextRect.draw_centered_text(self.screen, (center_x, card_top + 120), t("click_esc"), get_font(32), COLORS["text_light"])  # was self.font_sub
         else:
+
+            self.notification.draw()  
+
             self.notification.draw()
             self.question_card.draw()  
+
    
 

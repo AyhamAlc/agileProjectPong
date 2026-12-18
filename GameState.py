@@ -1,6 +1,8 @@
 import pygame
 import random
+
 from Shared.settings import FPS, SERVE_KEYS, TABLE_COLORS, WIDTH, HEIGHT, COLORS, PADDLE_SIZES, PADDLE_SPEED, PADDLE_COLORS, SERVE_INITIAL_SIDE, QUESTION_MILESTONES
+
 from Shared.translations import t
 from Views.hud import HUD
 from Views.high_score import HighScoreModeSelection, TwoPlayerLeaderboard, SinglePlayerHighScore
@@ -398,6 +400,8 @@ class GameState:
             # Notification - Serve promopt
             if not self.is_single_player and sum(self.scores.values()) == 1:
                 self.hud.show_notification(t("spacebar_serve"))
+<<<<<<< GameState.py
+=======
             # Show icebreaker question at score milestones
             score = self.scores[scoring_side]
             if (not self.is_single_player
@@ -407,6 +411,7 @@ class GameState:
                 self.last_multiplayer_question = get_multiplayer_question(self.last_multiplayer_question)
                 self.question_active = True
                 self.hud.show_question(self.last_multiplayer_question)
+>>>>>>> GameState.py
 
     def update(self) -> None:
         """

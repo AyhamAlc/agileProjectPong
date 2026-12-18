@@ -91,12 +91,13 @@ TEXT = {
         "pu_ball_decrease": "Small Ball: the ball is 50% smaller for 10 seconds.",
         "start_game": "Start Game",
 
-        # GameState.py
+
         "spacebar_serve": "Press Spacebar to Serve!",
 
         # card.py
         "icebreaker_ques": "Icebreaker Question",
         "question_controls": "N - New question | Enter - Continue",
+
     },
 
     # swedish
@@ -187,12 +188,13 @@ TEXT = {
         "pu_ball_decrease": "Liten boll: bollen blir 50 % mindre i 10 sekunder.",
         "start_game": "Starta spelet",
 
-        # GameState.py
+
         "spacebar_serve": "Tryck på mellanslag för att serva!",
 
         # card.py
         "icebreaker_ques": "Lära känna-fråga",
         "question_controls": "N - Ny fråga | Enter - Fortsätt",
+
     },
 
     # ukrainian
@@ -283,12 +285,13 @@ TEXT = {
         "pu_ball_decrease": "Малий м'яч: м'яч стає на 50% меншим на 10 секунд.",
         "start_game": "Почати гру",
 
-        # GameState.py
+
         "spacebar_serve": "Натисніть пробіл для подачі!",
 
         # card.py
         "icebreaker_ques": "Запитання для знайомства",
         "question_controls": "N - Нове запитання | Enter - Продовжити",
+
     },
 
     # bengali
@@ -379,12 +382,12 @@ TEXT = {
         "pu_ball_decrease": "ছোট বল: বলটি ১০ সেকেন্ডের জন্য ৫০% ছোট হয়।",
         "start_game": "খেলা শুরু করুন",
 
-        # GameState.py
         "spacebar_serve": "সার্ভ করতে স্পেসবার চাপুন!",
 
         # card.py
         "icebreaker_ques": "পরিচিত হওয়ার প্রশ্ন",
         "question_controls": "N - নতুন প্রশ্ন | Enter - চালিয়ে যাও",
+
     },
 
     # mandarin
@@ -475,12 +478,13 @@ TEXT = {
         "pu_ball_decrease": "缩小球：球缩小50%，持续10秒。",
         "start_game": "开始游戏",
 
-        # GameState.py
+
         "spacebar_serve": "按空格键发球！",
 
         # card.py
         "icebreaker_ques": "破冰问题",
         "question_controls": "N - 新问题 | Enter - 继续",
+
     },
 }
 
