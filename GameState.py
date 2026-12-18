@@ -400,8 +400,6 @@ class GameState:
             # Notification - Serve promopt
             if not self.is_single_player and sum(self.scores.values()) == 1:
                 self.hud.show_notification(t("spacebar_serve"))
-<<<<<<< GameState.py
-=======
             # Show icebreaker question at score milestones
             score = self.scores[scoring_side]
             if (not self.is_single_player
@@ -411,7 +409,6 @@ class GameState:
                 self.last_multiplayer_question = get_multiplayer_question(self.last_multiplayer_question)
                 self.question_active = True
                 self.hud.show_question(self.last_multiplayer_question)
->>>>>>> GameState.py
 
     def update(self) -> None:
         """
