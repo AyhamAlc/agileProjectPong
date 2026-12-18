@@ -4,12 +4,12 @@
 import pygame
 from Shared.settings import COLORS, WIDTH, HEIGHT
 from Shared.translations import t, get_font
-from Views.card import ModalCard
+from Views.card import ModalCard, NotificationCard, QuestionCard
 from Models.textrect import TextRect
 from Shared.sfx import sfx
 
 class HUD:
-    #The HUD includes pause, quit and pause reminder after pressing pause. 
+    #The HUD includes pause, quit and pause reminder after pressing pause. It also prompts the user to press spacebar to serve. 
     def __init__(self, screen):
         self.screen = screen
         #font basic 
@@ -19,8 +19,10 @@ class HUD:
         #button size
         self.pause_rect = pygame.Rect(1140, 20, 50, 40)
         self.exit_rect = pygame.Rect(1205, 20, 50, 40)
-        #pop up card 
+        #pop up cards 
         self.modal_card = ModalCard(screen, width=420, height=200, overlay=215)
+        self.notification = NotificationCard(screen)
+        self.question_card = QuestionCard(screen)
     #handle mouse 
     def handle_events(self, event):
         mouse_pos = pygame.mouse.get_pos()
@@ -37,6 +39,21 @@ class HUD:
                 sfx.play_sound(sfx.click)
                 return "pause"
         return None
+    
+    # notification card
+    def show_notification(self, message):
+        self.notification.show(message)
+    
+    def hide_notification(self):
+        self.notification.hide()
+
+    # question card
+    def show_question(self, question):
+        self.question_card.show(question)
+
+    def hide_question(self):
+        self.question_card.hide()
+
     #buttons 
     def draw(self,is_paused=False):
         #draw pause buttons
@@ -62,4 +79,8 @@ class HUD:
                 title_size -= 4
             TextRect.draw_centered_text(self.screen, (center_x, card_top + 60), t("paused"), get_font(title_size, bold=True), COLORS["mint"])  # was self.font_big
             TextRect.draw_centered_text(self.screen, (center_x, card_top + 120), t("click_esc"), get_font(32), COLORS["text_light"])  # was self.font_sub
-                    
+        else:
+            self.notification.draw()
+            self.question_card.draw()  
+   
+

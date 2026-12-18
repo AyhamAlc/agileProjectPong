@@ -23,10 +23,10 @@ QUESTIONS = {
     "Who is your favorite youtube creator?",
     "What is your favourite study tool?",
     "How do you relax after class?",
-    "Name a skill you want to learn."
+    "Name a skill you want to learn.",
     
     # Leisure
-    "Background of your computer or phone."
+    "Background of your computer or phone.",
     "Story of your name.",
     "The last movie you watched.",
     "Current song on repeat.",
@@ -132,3 +132,9 @@ def get_random_question(last_question=None):
     while questions == last_question and len(questions) > 1:
         questions = random.choice(questions)
     return questions
+
+# Select a random question in 2P mode
+def get_multiplayer_question(last_question=None):
+    questions = get_question()
+    available_questions = [q for q in questions if q != last_question]
+    return random.choice(available_questions or questions)
