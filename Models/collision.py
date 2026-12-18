@@ -79,3 +79,32 @@ class Collision:
           ball.x = right_wall - ball.radius
           ball.direction = (180 - ball.direction) % 360  # Reverse the ball's horizontal direction
           sfx.play_sound(sfx.wall_hit)
+        
+    def gadget_collision_detection(ball: ball, gadget_rect: pygame.Rect | None) -> str | None:
+        """
+        Check for collision between the ball and a gadget.
+        
+        Args:
+            ball (ball): The game ball.
+            gadget_rect (pygame.Rect | None): The rectangle representing the gadget's position and size, or None if the gadget is not present.
+            
+        Returns:
+            str | None: The player who hit the gadget, or None if no collision occurred.
+        """
+        if gadget_rect is None:
+            return None
+        
+        ball_rect = pygame.Rect(
+            ball.x - ball.radius,
+            ball.y - ball.radius,
+            ball.radius * 2,
+            ball.radius * 2,
+        )
+        if not ball_rect.colliderect(gadget_rect):
+            return None  # No collision
+
+        if ball_rect.colliderect(gadget_rect):
+            if ball.direction < 90 or ball.direction > 270:
+                return "player1"  # Return the player who hit the gadget
+            else:
+                return "player2"  # Return the player who hit the gadget

@@ -1,4 +1,3 @@
-
 import pygame
 from Shared.settings import FPS, SERVE_KEYS, TABLE_COLORS, WIDTH, HEIGHT, COLORS, PADDLE_SIZES, PADDLE_SPEED, PADDLE_COLORS, SERVE_INITIAL_SIDE
 from Shared.translations import t
@@ -13,8 +12,10 @@ from Models.paddle import Paddle
 from Models.ball import ball as Ball
 from Models.menu import Menu, SelectModeScreen, SettingsScreen
 from Models.game import InputBox, run_name_screen, speed_modifier, LiveScoreBoard
+from Models.power_ups import PowerUpSpawner, random_power_up, spawn_power_up
 from Models.rally import Rally
 from Models.questions import get_random_question
+from Models.power_ups import PowerUpSpawner, random_power_up, spawn_power_up
 from Shared.sfx import SFX
 
 class GameState:
@@ -47,6 +48,11 @@ class GameState:
         self.is_paused = False
         self.game_over_active = False
         self.show_popup = False
+
+        # POWER-UP ATTRIBUTES
+        self.power_up_spawner = PowerUpSpawner()
+        self.active_power_ups = []
+        self.current_effect = None
 
 
         #PLACEHOLDER ATTRIBUTES
@@ -166,6 +172,8 @@ class GameState:
             self.game_paddles.pop("right")
 
         self.game_ball = Ball()
+        self.active_power_ups.clear()
+        self.current_effect = None
 
         self.game_over_active = False
         self.game_over_ui = None
@@ -419,6 +427,29 @@ class GameState:
                 self.is_single_player
             )
 
+        if not self.is_single_player:
+            # Track and update power-ups only in two-player mode
+            if self.power_up_spawner.update(self.dt):
+                spawn_power_up(
+                    random_power_up(),
+                    self.game_field.inner_rect,
+                    self.active_power_ups,
+                )
+            for item in self.active_power_ups[:]:
+                hitter = Collision.gadget_collision_detection(self.game_ball, item.rect)
+                if hitter is not None:
+                    self.active_power_ups.remove(item)
+                    side = "left" if hitter == "player1" else "right"
+                    if self.current_effect is not None:
+                        self.current_effect.deactivate()  # end the old one first
+                    item.activate(self.game_paddles[side])
+                    self.current_effect = item
+
+            if self.current_effect is not None:
+                self.current_effect.update(self.dt)  # shrinks the paddle back when time is up
+                if not self.current_effect.active:
+                    self.current_effect = None
+
     def draw(self) -> None:
         """
         Draw current frame and update elapsed time
@@ -429,6 +460,9 @@ class GameState:
 
         for paddle in self.game_paddles.values():
             paddle.draw(self.screen)
+
+        for power_up in self.active_power_ups:
+            self.screen.blit(power_up.image, power_up.rect)
 
         self.scoreboard.draw(self.screen)
         self.hud.draw(self.is_paused)
