@@ -9,7 +9,7 @@ class Collision:
     """
     Collission detection between game objects
     """
-    def collision_detection(ball: ball, paddles:dict[str, Paddle]) -> None:
+    def collision_detection(ball: ball, paddles:dict[str, Paddle] | None) -> None:
         """
         Check for collision between given ball and given paddle.
         
@@ -19,13 +19,14 @@ class Collision:
             ball(ball): the game ball of current game
             paddles(dict[str, Paddle]): the game paddle(s) of current game
         """
+        hit_side = None
         ball_rect = pygame.Rect(
             ball.x - ball.radius,
             ball.y - ball.radius,
             ball.radius * 2,
             ball.radius * 2,
         )
-        for paddle in paddles.values():
+        for side, paddle in paddles.items():
             if paddle.rect.colliderect(ball_rect):
                 offset = (ball.y - paddle.rect.centery) / (paddle.rect.height / 2)
 
@@ -37,6 +38,7 @@ class Collision:
                     new_dir = (new_dir + 180) % 360 - 180
                     ball.direction = max(-75, min(75, new_dir)) % 360
                     sfx.play_sound(sfx.paddle_hit)
+                    hit_side = side
                                 
                 # Right paddle (ball was moving right: direction < 90 or > 270)
                 elif ball.direction < 90 or ball.direction > 270:
@@ -45,7 +47,9 @@ class Collision:
                     # Clamp to [105, 255] so it always goes left
                     new_dir = new_dir % 360
                     ball.direction = max(105, min(255, new_dir))    
-                    sfx.play_sound(sfx.paddle_hit)                
+                    sfx.play_sound(sfx.paddle_hit)  
+                    hit_side = side
+        return hit_side              
 
     def wall_collision_detection(ball: ball, field: GameField) -> None:
         """

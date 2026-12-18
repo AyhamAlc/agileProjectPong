@@ -322,6 +322,10 @@ class GameState:
         Args:
             goal_side(str): the side where the Ball passed the goal line, "left" or "right"
         """
+        
+        if self.current_effect is not None:
+            self.current_effect.deactivate()
+            self.current_effect = None
         scoring_side = "right" if goal_side == "left" else "left" #A goal on left side means right player scored
         self.rally.reset() #Reset rally count on goal
         self.scores[scoring_side] += 1
@@ -414,6 +418,9 @@ class GameState:
             )
         else:
             self.game_ball.ball_movement()
+            hit_side = Collision.collision_detection(self.game_ball, self.game_paddles)
+            if hit_side is not None and self.current_effect is not None:
+                self.current_effect.on_paddle_hit(hit_side)
             #was the ball moving left before the paddle check
             was_moving_left = 90 < self.game_ball.direction % 360 < 270
             Collision.collision_detection(self.game_ball, self.game_paddles)
@@ -429,7 +436,7 @@ class GameState:
 
         if not self.is_single_player:
             # Track and update power-ups only in two-player mode
-            if self.power_up_spawner.update(self.dt):
+            if self.power_up_spawner.update(self.dt, len(self.active_power_ups)):
                 spawn_power_up(
                     random_power_up(),
                     self.game_field.inner_rect,
@@ -442,7 +449,7 @@ class GameState:
                     side = "left" if hitter == "player1" else "right"
                     if self.current_effect is not None:
                         self.current_effect.deactivate()  # end the old one first
-                    item.activate(self.game_paddles[side])
+                    item.activate(self.game_paddles, self.game_ball, side)
                     self.current_effect = item
 
             if self.current_effect is not None:

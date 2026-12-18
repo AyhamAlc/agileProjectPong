@@ -88,6 +88,7 @@ TEXT = {
         "pu_appearence": "Power-ups appear at random spots every 5-15 seconds.",
         "pu_pickup": "Hit one with the ball to pick it up.",
         "pu_paddle_increment": "Big Paddle: your paddle is 50% longer for 10 seconds.",
+        "pu_ball_decrease": "Small Ball: the ball is 50% smaller for 10 seconds.",
         "start_game": "Start Game"
     },
 
@@ -176,6 +177,7 @@ TEXT = {
         "pu_appearence": "Power-ups dyker upp på slumpmässiga platser var 5-15:e sekund.",
         "pu_pickup": "Träffa en med bollen för att ta upp den.",
         "pu_paddle_increment": "Stor racket: din racket blir 50 % längre i 10 sekunder.",
+        "pu_ball_decrease": "Liten boll: bollen blir 50 % mindre i 10 sekunder.",
         "start_game": "Starta spelet",
     },
 
@@ -264,6 +266,7 @@ TEXT = {
         "pu_appearence": "Бонуси з'являються у випадкових місцях кожні 5-15 секунд.",
         "pu_pickup": "Влучіть у бонус м'ячем, щоб підібрати його.",
         "pu_paddle_increment": "Велика ракетка: ваша ракетка стає на 50% довшою на 10 секунд.",
+        "pu_ball_decrease": "Малий м'яч: м'яч стає на 50% меншим на 10 секунд.",
         "start_game": "Почати гру",
     },
 
@@ -352,6 +355,7 @@ TEXT = {
         "pu_appearence": "প্রতি ৫-১৫ সেকেন্ডে মাঠের এলোমেলো জায়গায় পাওয়ার-আপ দেখা যায়।",
         "pu_pickup": "পাওয়ার-আপ তুলতে বল দিয়ে সেটিতে আঘাত করুন।",
         "pu_paddle_increment": "বড় প্যাডেল: আপনার প্যাডেল ১০ সেকেন্ডের জন্য ৫০% লম্বা হয়।",
+        "pu_ball_decrease": "ছোট বল: বলটি ১০ সেকেন্ডের জন্য ৫০% ছোট হয়।",
         "start_game": "খেলা শুরু করুন",
     },
 
@@ -440,6 +444,7 @@ TEXT = {
         "pu_appearence": "每隔5到15秒，场地上的随机位置会出现道具。",
         "pu_pickup": "用球击中道具即可拾取。",
         "pu_paddle_increment": "加长球拍：你的球拍变长50%，持续10秒。",
+        "pu_ball_decrease": "缩小球：球缩小50%，持续10秒。",
         "start_game": "开始游戏",
     },
 }

@@ -61,6 +61,7 @@ class InstructionsScreen(ModalCard):
             t("pu_appearence"),
             t("pu_pickup"),
             t("pu_paddle_increment"),
+            t("pu_ball_decrease"),
         ]
    
     def draw(self):
